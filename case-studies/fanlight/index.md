@@ -172,3 +172,33 @@ Written the same day, from the session's notes, the spec file, the Fanlight repo
 - A spec that states decisions, open questions and rules plainly can be handed to a different agent and built from the same day.
 
 ---
+
+## 2026-11-28, capture controls and grouped evidence shipped, with live saving still unresolved
+
+Written from merged pull requests, retained reproductions, release records and the same day's live-provider checks. Merge revisions were checked again for this entry. The saved test results were not rerun for the log, and they do not establish client readiness.
+
+### What shipped
+
+- The project-local `verify-fanlight` workflow creates an isolated database and app, exercises client journeys, checks recovery and restore, and retains evidence after cleanup. Its records distinguish fixture, real-provider and production checks.
+- [PR #19](https://github.com/Peace-Akinwale/fanlight/pull/19), merged as `58b875b`, fixed a reproduced control race: clicking Record while the previous Pause request was still saving could silently lose the Record action. The regression retains both the failing sequence and the corrected result.
+- The same release groups sources into expandable website rows, with cited links first and the original URLs and metadata preserved. Repeated links no longer overwhelm the panel's initial view.
+- [PR #20](https://github.com/Peace-Akinwale/fanlight/pull/20), merged as `fadc79e`, changes the start action to a play triangle. Pause bars and hover labels make the single control's next action explicit.
+
+### Decisions worth recording
+
+- **Restore the main app's design.** Peace rejected the broader colour and spacing changes. The app returned to its established navy and gold; the separately approved off-white side panel stayed.
+- **Recording is deliberate.** Signing into the dashboard connects the panel, but does not start recording every ordinary AI conversation. The user controls capture with one play/pause button.
+- **Preserve evidence behind a quieter view.** Grouping sources changes how people find links, without deleting repeated URLs or turning uncited returned pages into citations.
+
+### Frictions and course corrections
+
+- Live saving remained unresolved after the control fix was released. Fresh provider answers completed, but did not appear as saved captures in the isolated app. A metadata-only server trace showed successful state polling and no capture upload request during the observed window.
+- The prepared extension and the version actually loaded in everyday Chrome could not be independently matched. The installed version check remains pending; this is an unresolved diagnostic dependency, not a proven cause.
+- A suspected Claude selector change was dropped after the full message wrappers showed the existing selectors were still present. No speculative parser patch was shipped.
+
+### Why this matters for the portfolio
+
+- A working control, a passing fixture and a deployed release are different from a customer's answer being saved. Keep that distinction visible, even when it prevents a readiness claim.
+- Reduce the initial information load by organizing evidence and making controls understandable, while preserving the owner's accepted design.
+
+---
