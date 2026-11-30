@@ -6536,3 +6536,36 @@ Since Nov 26 the Thursday job writes one LinkedIn draft per AI platform, so the 
 - The brief, the review notes and a check list for after launch were written down, so the next person can see what was checked and what was not.
 
 ---
+
+## 2026-11-30, Steve's own notes now go out as an 80% preview with the best part held back for the click
+
+Steve asked (Slack, Nov 29, and the Nov 25 engineering call) that his own notes in the weekly roundup give readers most of the value and keep the most useful part, like a ready-to-use prompt, for the click to his new app. He also moved his notes to a new Notion database and wrote one guide, "AEO in 2027", as a single page outside any database. Radar could not read either.
+
+### What shipped
+
+- **Notes from the new places.** The roundup's "Add my note" finds notes in Steve's new database and in single pages on an approved list (today only "AEO in 2027"). No wider Notion access was given.
+- **The preview.** Radar reads the whole note, picks the part to hold back (any prompt in a code box; otherwise one model pick, at most 40% of the note, never its opening), removes it BEFORE the writer sees the note, and asks for a 400 to 500 word write-up with one link. Code then checks the finished text: length, no link but the note's, and no run of eight words from the held part. Other items in the roundup are unchanged.
+- **Audio and video** for the approved page: the worker now finds single pages set to Generate, not only notes inside its databases. "AEO in 2027" got its audio the same evening.
+- **The DocsWatch weekly post** now says the tool is free with email updates, as Steve asked.
+- Eight commits, `831f4fcf` to `a333539d`, all live. 3,027 tests passed on the last commit that went out.
+
+### Decisions worth recording
+
+- **The held part never reaches the writer.** The first plan gave the writer the whole note and told it not to use the prompt; a reviewer pointed out that a model that has read a prompt can still reword it. So code cuts the part out first, and the eight-word check is only a backup.
+- **No fallback to a short version.** If Radar cannot read a note or choose a part to hold back, the write stops and names the note, instead of quietly shipping the old 300-word excerpt Steve asked to replace.
+- **A per-note switch was mocked up, then dropped.** Peace chose "always hold back" for the monthly client newsletter too, so there is one behavior to explain.
+- **A rule I proposed was declined.** A test run of the monthly client newsletter came out at 16 sections and 3,455 words against about 1,450 before, because November's notes were weekly round-ups that each hold several topics. I proposed "one section per note"; Peace declined it and the fix went into the input instead: the newsletter now reads the new database and puts Steve's one-topic notes before saved round-ups.
+
+### Frictions and course corrections
+
+- **A bug hunt before calling it done found three false failures in my own checks**, all reproduced and fixed with tests written to fail first: a P.S. link counted against Steve's note when it was the last item, a link followed by a full stop read as a second link, and one missing link stopped the whole monthly newsletter with no second try.
+- **Title search could not find "AEO in 2027" at first.** I had built that page as paste-the-link only; Peace typed its title and it did not appear. Search now checks the approved pages by title.
+- **The first video failed.** Audio and video started together and sent 16 requests to the voice service, whose plan allows 15. The video was re-run alone after the audio finished; the worker itself was not changed.
+- **I confused Peace twice** by saying "the newsletter" without saying whether I meant the weekly roundup Steve builds by hand or the monthly client newsletter that writes itself. I now name the product every time.
+
+### Why this matters for the portfolio
+
+- A content rule ("give 80%, keep the best part") was turned into something code enforces, instead of a prompt instruction a model can ignore.
+- The work was checked against real data and history (past email lengths, the month's real notes), which is what showed that the newsletter would double in length, before any client saw it.
+
+---
