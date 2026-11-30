@@ -6507,3 +6507,32 @@ The answer-reading tool (Lens) records AI search sessions and hides private data
 - When my own tools and changes were wrong, that is in the record with the fix, and it became a rule for the next project.
 
 ---
+
+## 2026-11-27 to 2026-11-30, Steve's weekly LinkedIn drafts now open by week, built by a second AI from my brief and checked by me before it shipped
+
+Since Nov 26 the Thursday job writes one LinkedIn draft per AI platform, so the drafts page mixed this week's four drafts with older weeks in one long list. Peace wanted admins to see weeks first and open one week at a time. He gave the build to DeepSeek and asked me to write its brief and then review what came back.
+
+### What shipped
+
+- **The weeks page** at `radar.notebookers.com/docs-roundups`: one row per week, newest first, with a plain count ("4 posts · 2 ready for review · 1 scheduled"). Each week opens its own page with only that week's drafts. Live on Nov 30 (`49cf8533`), both Railway services built and running on that commit.
+- **The brief** was a Claude Doc: the goal, what the page must look like, every other place that links to it, what not to touch (the post image code), and the checks to run. DeepSeek built it in four commits in a separate working copy.
+- **11 fixes on top of DeepSeek's work**, each with a test: 5 from my review and 6 from a bug hunt before the push. All 2,975 tests passed on the exact commit that went out.
+
+### Decisions worth recording
+
+- **Reviewed against the brief and the data, not just the code.** The build matched the brief, but the history showed weeks ended on Fridays from Nov 20 to 26. DeepSeek's page opened only Thursday dates, so a draft saved that week would have linked to a "not found" page. It now opens any real date.
+- **The page reads counts, not whole drafts.** The first version loaded 200 full drafts (text, sources, edit history) only to show numbers. It now reads five small fields per draft.
+- **The post image was kept simple on Peace's call.** I mocked up a designed summary card, then a denser, more colorful version based on Steve's past image feedback. Peace chose the first, simpler one. It is a mockup only. Steve's ask for it is not in writing yet, so nothing was wired in.
+
+### Frictions and course corrections
+
+- **The bug hunt found a wrong date on the new week page.** The header worked the date range out from the week's date, but each platform's draft covers the days since its own last run, so the first platform week would have shown "19–26 Nov" above cards saying "20–26 Nov". Caught before the push. The header now uses the drafts' own dates.
+- **I could not read the real data.** A safety check blocked my database read, so the Friday-week risk was found from the code history instead, and the report says what was tested but not seen.
+- **I first overstated Steve's image ask** as found in Slack. The message did not ask for it; I corrected that before any work depended on it.
+
+### Why this matters for the portfolio
+
+- Another AI's code was reviewed against how the system really behaves (its dates, its data volume), not only against whether it compiled, and the defects were fixed before users saw them.
+- The brief, the review notes and a check list for after launch were written down, so the next person can see what was checked and what was not.
+
+---
