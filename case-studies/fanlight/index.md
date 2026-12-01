@@ -202,3 +202,91 @@ Written from merged pull requests, retained reproductions, release records and t
 - Reduce the initial information load by organizing evidence and making controls understandable, while preserving the owner's accepted design.
 
 ---
+
+## 2026-11-25, one personal brand across Google sign-in, with permission review kept separate
+
+Written from the same day's Google-verification handoff and deployed source commits. This continued the production setup above. The public policy pages and app endpoints were checked again while recording this entry; earlier browser sign-in evidence is identified as such.
+
+### What shipped
+
+- Public app, privacy and terms pages on peaceakinwale.com, deployed in portfolio commit `0885413`. All returned HTTP 200 in the closing check.
+- Peace Akinwale branding verified and published for the shared Google project. Earlier fresh sign-ins reached the existing Fanlight, MyLinks and Read Aloud accounts.
+- ContentDB's Google button moved onto its own domain, retaining the existing accounts and access rules. The rollout's fresh sign-in passed; its separate brand appeal remained under review.
+- MyLinks' reconnect message no longer invents a weekly expiry or says its production Google app is in testing.
+
+### Decisions worth recording
+
+- **Brand verification is not permission verification.** Basic sign-in and sensitive document access have different review requirements. The docs explicitly keep the unfinished scope application open.
+- **Preserve the intended write feature.** A proposed reduction to read-only document access was withdrawn when Peace clarified that Draft Scorer will add new content in a new document tab. That feature must work before it appears in the review demo.
+- **Parked means parked.** Garde's broken sign-in was investigated, then left alone when Peace confirmed the product is parked.
+
+### Frictions and course corrections
+
+- Google's automated ContentDB check rejected the public homepage, so an appeal was submitted rather than calling the brand approved.
+- ContentDB's first build failed in its existing font downloader. Bundling the same fonts locally removed that build dependency.
+- Secret rotation remains a separate follow-up. No claim is made here that the replacement has passed a new sign-in or that the old secret has been retired.
+
+### Why this matters for the portfolio
+
+- Shipping authentication includes the consent screen, domain ownership, account continuity and clear review status. A working login is evidence for that login, not proof that every requested Google permission is approved.
+
+---
+
+## 2026-11-25, a separate sending key for Fanlight, with delivery verification left open
+
+Written from the same day's Resend account check, Fanlight decisions and Railway deployment metadata. Invite sends had returned a domain-verification error even though the domain was verified in Peace's personal Resend account.
+
+### What shipped
+
+- Peace replaced Fanlight's reused email key with a dedicated key. The prepared configuration uses Sending access, restricted to peaceakinwale.com.
+- The latest Fanlight deployment, commit `fe184f4`, reported success. Its homepage and health endpoint returned HTTP 200 in the closing check.
+
+### Decisions worth recording
+
+- **Separate the products' sending keys.** Fanlight's credential belongs with its verified domain and can be managed without changing the portfolio's or Read Aloud's key.
+- **Keep new credentials private.** The agent prepared the form, then handed control to Peace before creation and entry. No replacement key appeared in agent output.
+
+### Frictions and course corrections
+
+- Domain verification was already complete, so no DNS change was needed. A key from another account or team was suspected; that diagnosis was not independently established.
+- Deployment health is confirmed. A test invite arriving and the interactive Members list still need verification, so the email issue is not recorded as fixed.
+
+### Why this matters for the portfolio
+
+- Check the account and deployed credential context before changing working DNS. Record deployment health and actual email delivery as separate results.
+
+---
+
+
+## 2026-11-30 to 2026-12-01, capture made trustworthy, a live check that found what tests missed, and paid API runs reconciled against the bill
+
+Written from the `fanlight-trust` branch history, `decisions.md`, `docs/fanlight-trust-report.md` and the session's verification evidence. All of this sits on local `main` at `18b05c4`, 137 commits ahead of GitHub. None of it is pushed or deployed yet.
+
+### What shipped
+
+- Six capture defects (B1 to B6) each got a browser test that failed on the old extension before the fix and passed after. They cover tabs opened before install, two installed copies saving every answer twice, a new chat stopping capture, AI Mode follow-ups, silent drops, and version confusion. The panel now says "Why didn't this save?" with the stage, from a local trace.
+- Every run records which model answered, and how Fanlight knows. Mention order is stored with each answer, backed by migration 0016 with a down path. The backfill on the seeded example data filled 503 positions across 410 runs, and a second run changed nothing.
+- The app and side panel were rebuilt structure first, from Peace's redesign kit. Overview has a number strip, one table row per assistant and setup, and Change in points. Each prompt has its own page with trend, timeline and a two-run word diff. Every page was screenshotted at 1440 and 390, light and dark. Each stays within five coloured marks above the fold, and the client is the only accent.
+- A live check found a bug no test had caught. Gemini answers never saved because gemini.google.com enforces Trusted Types, and the page reader re-parsed answer HTML as a string. The fix passes the element instead. A browser test that serves the same security header failed before the fix and passed after, and a real Gemini answer then saved with all five competitors ranked.
+- A site's "are you human" check no longer loses an answer. The run waits in amber and saves when the answer finally appears (extension 0.2.12).
+- API runs go through DataForSEO for ChatGPT, Claude, Gemini, Perplexity and Google AI Mode. They are stored as their own setup, never blended with browser captures, and every batch shows an estimate and needs a confirm. Migration 0017.
+- Final gate on `573d438`: 543 of 543 unit tests, and 59 browser walks with 0 failed.
+
+### Decisions worth recording
+
+- **No CAPTCHA solving or bot evasion, even when asked.** The person clears a site's check and Fanlight keeps waiting. Running prompts without a person goes through APIs.
+- **DataForSEO for every API run** (Peace's choice), with the Priority queue for the two scraper endpoints. Normal priority was half the price, but its 45-minute ceiling would outlast Fanlight's 15-minute wait and make manual collection routine.
+- **An unknown cost is recorded as unknown, never as $0.** A dropped paid call is shown as "may have been charged".
+- **The headline numbers combine setups, and say so.** The report's old "never blended" sentence contradicted the redesigned number strip, so the wording changed rather than the strip.
+
+### Frictions and course corrections
+
+- The first paid run (5 prompts across 5 assistants) saved 23 of 25 answers. Fanlight recorded $0.3061, but the account balance fell by $0.3141. The $0.008 gap was two scraper tasks whose connection dropped at exactly 60 seconds and were still billed. A held 90-second reply saved normally inside Fanlight's own server, which places the cut outside the app. The fix moved those endpoints to a queue that returns the task id and cost the moment a task is posted.
+- Several verification runs failed for harness reasons, not product ones: a test still assuming the old price, a reused run folder the controller refused to overwrite, and a fake server loaded from the wrong path. That last one sent one refused, free request to the real API. A guard now stops the check unless the fake server is local.
+- Still unproven: Claude, Perplexity and AI Mode in a signed-in browser, which bot checks blocked in the automated test, and the queue path on the real service.
+
+### Why this matters for the portfolio
+
+- Tests prove what they model. The Gemini bug and the 60-second billing gap only appeared against the real sites and the real invoice, so a live check and a balance reconciliation were treated as part of done, not an extra.
+
+---
