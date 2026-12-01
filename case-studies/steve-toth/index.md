@@ -6569,3 +6569,39 @@ Steve asked (Slack, Nov 29, and the Nov 25 engineering call) that his own notes 
 - The work was checked against real data and history (past email lengths, the month's real notes), which is what showed that the newsletter would double in length, before any client saw it.
 
 ---
+
+## 2026-11-30 to 2026-12-01, the weekly roundup button now replaces a stale draft, and a bug hunt caught an order bug on live data before Steve clicked it
+
+Steve reported in Slack that Radar "wasn't taking the notes I gave it". The week already had a draft roundup from Sunday, so his Generate click rewrote that draft with its old posts and left his three new picks out. He fixed it by hand.
+
+### What shipped
+
+- **Generate replaces this week's draft.** The old draft goes to Trash, and a fresh roundup is written from exactly what the Building now list shows: the draft's posts and notes plus new picks. A roundup already sent to Notion, or an empty list, is kept, with a banner saying why. One line under the button tells Steve a second click replaces the draft.
+- **Eleven fixes from a bug hunt** before Steve used it. The main ones:
+  - The order he arranged by hand is kept.
+  - His own intro carries over.
+  - A roundup with a Notion page can never be replaced.
+  - The Library count no longer counts a roundup that is already written.
+  - An old link to a replaced draft opens the current one.
+  - A tab left open on the replaced draft can no longer rewrite it or push it to Notion.
+- Commits `4699eed7`, `7b0edf16` and `85ed0533`, live by 05:42 Lagos on 2026-12-01. 3,051 tests pass, 24 of them for this change.
+
+### Decisions worth recording
+
+- **Replace, not a second roundup.** Peace picked "replace it". The draft is soft deleted so it can be recovered from Trash, and it is retired only after the new text is written.
+- **Same button, one sentence.** Peace: "it should still be consistent with how he knows the app". There is no new mode and no dialog, only a line under the button.
+- **A note alone does not wipe the posts.** Peace asked what happens if Steve adds only a note. The first version would have replaced the roundup with just that note. Now the draft's posts stay unless he unticks them.
+
+### Frictions and course corrections
+
+- **The order bug was found on live data, not in a test.** A drag Steve made five minutes before his hand fix was still stored. It would have won over the roundup's own order and moved a post from 2nd to last on his next click. I replayed the merge on the live rows to prove it, then fixed both the rule and the cause: drag positions are now cleared once their items are written.
+- **A shared function had several callers.** I widened it for the list screen, and that silently changed a badge count and a picker on another page. Sweeping every caller caught it; the wider version is now opt-in.
+- **A reviewer pushed for one more check before the push**: that a drag Steve makes with everything in view still wins. That test was added and passes.
+- **I never clicked Generate live**, because it would have replaced Steve's real roundup. Live checks were look-only. The report says which parts were measured live, which are covered only by tests, and which were only read.
+
+### Why this matters for the portfolio
+
+- A client's "it ignored my input" report was traced to its real cause, a stale draft blocking new picks, and the fix followed the client's mental model of the button instead of adding a new mode.
+- The hunt checked the change against the client's actual stored data, and that is where the one bug he would have noticed was found.
+
+---
