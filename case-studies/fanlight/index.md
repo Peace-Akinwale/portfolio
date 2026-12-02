@@ -290,3 +290,31 @@ Written from the `fanlight-trust` branch history, `decisions.md`, `docs/fanlight
 - Tests prove what they model. The Gemini bug and the 60-second billing gap only appeared against the real sites and the real invoice, so a live check and a balance reconciliation were treated as part of done, not an extra.
 
 ---
+
+## 2026-12-02, paid API verification exposed misleading outcomes and citation counts
+
+This continues the previous entry's local-only state. The API result repairs are now merged in Fanlight PR 28 at `0f1e4409dbe036e83876283ea9eaf5b984e67508`. The release was verified in the production interface, and its health endpoint was checked again while writing this entry.
+
+### What shipped
+
+- API progress distinguishes a provider returning no answer from an answer failing to save, and preserves the reported charge beside the outcome.
+- Perplexity's ordered reference list is interpreted using the answer's actual numeric citation markers. Unused references remain retrieved sources. Reference positions are retained before duplicate URLs are merged, and source snippets and dates survive that merge.
+- Google AI Mode's provider highlight markers no longer appear in displayed answers. Existing captured records remain unchanged; interpretation is shared by Runs, answer detail and Sources.
+- API progress stacks its fields on narrow screens so the outcome remains within the viewport.
+
+### Decisions worth recording
+
+- **Repair interpretation without rewriting evidence.** Preserve the original capture and frozen reports; invalidate derived views and interpret old records only when their reference positions can be recovered reliably.
+- **A provider's empty response is a separate outcome.** The Gemini tasks were accepted and charged but ultimately returned no answer. Their error and cost records are retained; the interface no longer calls this a failed save.
+
+### Frictions and course corrections
+
+- A browser assertion that an element was visible passed while the status was off-screen on a phone. Screenshot inspection revealed the problem; the regression now also checks that the outcome is in the viewport.
+- Source deduplication could erase citation positions, and a later merge could discard source metadata. Both mechanisms were reproduced and fixed before the final release.
+- The provider dashboard confirms Gemini moved from queued to no-results, but exposes no underlying cause. Gemini API readiness remains unresolved. No paid retry or support message was made after Peace declined further investigation.
+
+### Why this matters for the portfolio
+
+- A working API connection does not establish correct measurement. Inspecting real saved answers, their source links, provider receipts and the actual mobile layout caught failures that success labels alone concealed.
+
+---
