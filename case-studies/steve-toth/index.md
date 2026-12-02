@@ -6605,3 +6605,34 @@ Steve reported in Slack that Radar "wasn't taking the notes I gave it". The week
 - The hunt checked the change against the client's actual stored data, and that is where the one bug he would have noticed was found.
 
 ---
+
+## 2026-12-02, Steve's DocsWatch site had silently lost 305 change pages; all 805 are back and the rebuild went from 24 to 7 minutes
+
+Karla asked whether Radar was fine with a deploy change that stopped every homepage push from waiting 20 minutes for the DocsWatch rebuild. Reading that run's log showed two older problems: the public site was quietly deleting its own history, and the rebuild time was almost all downloads.
+
+### What shipped
+
+- The site build reads every published change instead of the newest 500. Radar's feed got an `until` parameter to page backward (Radar `bca75693`), and the build reads page after page (stevetoth.ai `d702c66b`). 805 changes are live again; the Nov 7 and July 23 change pages, which returned 404, answer 200.
+- The build keeps Radar's page captures between runs (`scripts/docswatch/capture_cache.py`, carried by GitHub's cache) and downloads six at a time. The first live run took 7 minutes for 2,660 captures, against about 24 minutes for roughly 1,300 before. A cached rerun took 28 seconds locally.
+- The deploy now uploads the DocsWatch folder only after a build that passed on that run (`5b853796`). The first deploy after it skipped the rebuild and deleted nothing.
+- Radar's Slack announce step reads page ids in batches of 200 (`6feb5f54`). After the deploy it received 444 pages and sent 0 posts, so no old change reached Steve again.
+
+### Decisions worth recording
+
+- **Measure before fixing the speed.** Feed download: 3 seconds. Each capture: 2 to 3 seconds, about 1,300 per run, so the fix had to target captures, not the feed. Six at once measured four times faster than one at a time.
+- **Reuse a capture only when it provably cannot have changed.** Keyed by Radar's address plus Radar's render version; a text-only stand-in is never kept. Ten sampled saved captures were byte-identical to fresh downloads.
+- **Peace chose to wait for the next daily rebuild** rather than spend one of Radar's two manual rebuilds that day. GitHub then ran the queued push on its own once its outage ended.
+
+### Frictions and course corrections
+
+- **The bug hunt found a live incident in a teammate's change from the same day.** The new "skip the rebuild" gate uploaded the copy of the pages stored in git, which ended at Oct 21, with a delete flag. Its first run deleted 2,523 live files and a cleanup step removed 1,001 captures, until Radar's next rebuild restored them. It would have recurred on every homepage push.
+- **My own change created a time bomb the hunt caught.** Reporting every live page made one database lookup carry all 444 ids in its URL; Supabase refused it at about 680 (677 passed, 682 failed). It would have broken Steve's Slack posts within weeks.
+- **A rounding slip in the paging time** (milliseconds, while the database keeps microseconds) could have skipped a change at a page break. None share a timestamp today; fixed anyway. One test I wrote could not tell the old code from the new, so I rewrote it and confirmed every new test fails with the bug put back.
+- **GitHub Actions went down mid-push**, so the first push did not deploy. The fix was verified only once GitHub recovered, on the real runs, not assumed.
+
+### Why this matters for the portfolio
+
+- A routine "is this okay for you?" question became a read of the actual run logs, which surfaced data loss nobody had noticed for two weeks because the build stayed green.
+- The speed claim is measured end to end on production (24 to 7 minutes, then cached), and the review covered a teammate's change too, with numbers rather than opinions.
+
+---
