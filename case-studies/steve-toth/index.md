@@ -6667,3 +6667,34 @@ Radar reads Steve's Notion notes with a personal access token, so it can open ne
 - The failure case was designed for the person who will hold the token next, not the one who holds it today.
 
 ---
+
+## 2026-12-04, a note's audio and video can now be asked for at the same time without failing
+
+On 2026-11-30, setting Audio and Video to Generate together on Steve's longest note failed the video with "too many requests at once" from the voice service, and the team was told to do one, wait, then the other. Peace's call on 2026-12-04: asking for both at once must not fail. Written the same day, from the commits, the worker logs and the voice service's own limits page.
+
+### What shipped
+
+- Radar `b4f910ac`, live 2026-12-04 14:44 UTC. The push re-ran 3,189 tests, all passing.
+- Every voice request in the worker now takes one of 8 shared places, whichever render it belongs to. Before, each render had its own 8, so audio and video together sent 16 against an account limit of 15.
+- A "too many at once" answer is now waited out: up to 10 tries, 4 to 12 seconds apart at random, never sooner than the service asks. Before, it got 3 tries in 4.5 seconds while each request takes about 18.
+- Once one piece of a note has failed for good, the rest of that note is no longer sent (and paid for).
+- Live proof: a long throwaway note with Audio and Video set in one step. Both started their voice step in the same second, no refusal, audio done in about 2 minutes, an 8.5-minute video done in about 22. The note and its 8 files were deleted after.
+
+### Decisions worth recording
+
+- **Fix the limit's scope, not the instructions.** The cheaper answer was to keep "audio first, then video" as a rule. It relied on people remembering it, and the next feature to call the voice service would have hit the same wall.
+- **Count "busy" separately from "broken".** A request that waited out three busy answers still gets its full tries if a real server error follows. One shared counter would have failed exactly the case this fix is for; a reviewer caught it before the push.
+- **Read the provider's own limits page before claiming the cause.** It confirmed the limit is per account, not per key, which is why a second process (Radar's web app, which makes the weekly audio) still shares it, and why the patient wait matters as much as the shared places.
+
+### Frictions and course corrections
+
+- **The written record said 16 requests; my own recount from the saved transcript said 14.** The transcript is shorter than the text actually sent, so 16 stays "likely, not measured", and the report said so.
+- **I first told Peace the pair would take "about as long as one after the other".** Wrong: only the second voice step waits, about 20 seconds on a long note. Corrected when he asked whether audio and video would get slower.
+- **His follow-up question, "is the video time normal?", had no data behind it.** Radar logs a video's length, not how long it took to build. The one older record suggests today was slower per minute of video, and the 52-second voice step rules out the fix as the cause.
+
+### Why this matters for the portfolio
+
+- A workaround in a team note ("do one, wait, do the other") was treated as a bug, traced to one constant scoped wrongly, fixed with a test that failed on the old code, and proven once on production before the rule was retired.
+- The report kept measured and inferred apart, including correcting my own earlier overstatement.
+
+---
