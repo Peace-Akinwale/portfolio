@@ -318,3 +318,35 @@ This continues the previous entry's local-only state. The API result repairs are
 - A working API connection does not establish correct measurement. Inspecting real saved answers, their source links, provider receipts and the actual mobile layout caught failures that success labels alone concealed.
 
 ---
+
+## 2026-12-03 to 2026-12-04, taking capture over from another agent, and a silent "did not search" traced to a Google format change
+
+Written on 2026-12-04 at the end of the session, from the repo's `decisions.md`, the merge commits of PRs 31 to 33, and the session's own verification runs. Peace moved Fanlight's capture work from Codex to Claude Code and started a live CRM study on production the same days, so each fix had to land between her pilot captures.
+
+### What shipped
+
+- Three PRs merged and deployed at Peace's word: #31 (`b854609`), #32 (`7a49c72`), #33 (`ba33ecd`). Extension updated in place five times (0.2.21 to 0.2.25) in two Chrome profiles, each with a backup of the code it replaced, so neither profile lost its saved data.
+- Google AI Mode sources: Google began writing its hidden data records with an extra key field. In a live response, 0 of 218 records parsed; with the field read, 83 parsed and all 7 citation chips resolved. A second guard now keeps the page's own source links when the network reply reads as "did not search", so the next format change shows up as a note, not a false zero.
+- A model reads which brands each saved answer names (switched on in production with a $1 daily cap), and the side panel shows those names within seconds of a save, so competitors nobody set up still appear.
+- A bug hunt over another agent's 77-commit UI polish, which found and fixed a site-health check that reported the client as blocking AI crawlers by reading other sites' robots.txt.
+- Verification on each PR's head: CI green, and the local browser suite at 78 passed, 27 skipped, the same as `main`.
+
+### Decisions worth recording
+
+- **Grouping product names is the model's job, not string matching.** "Zoho CRM" sits inside "Bigin by Zoho CRM" and they are different products. So the reader now returns which product each name refers to, checked against the answer's own words, and the panel shows one row per product with the other wordings under it.
+- **Publications are listed apart from brands.** PCMag and Forbes Advisor are cited, not recommended, so they get their own list and never count toward a brand's share.
+- **Source cards with no page address are kept at their site, marked as such.** Dropping them undercounted sources; inventing an address would have been worse. The panel says the address was not given.
+- **Another agent's undocumented reversals were not silently undone.** Six logged decisions that the UI polish reversed (theme, UTC labels, amber states, phone tables, two panel rows) were written down with a recommendation for each and left for Peace to confirm.
+
+### Frictions and course corrections
+
+- **The first fix for missing names was not a code fix.** The panel showed no brands because the name reader was off in production by an earlier decision. Switching it on needed Peace's go-ahead and a cost estimate (5 to 6 cents for the study).
+- **A test that loaded Google with the prompt in the URL ran in Peace's signed-in browser** and added a history entry. Google tests moved to a separate signed-out browser.
+- **A PR failed CI on a 5 second wait** for a save that takes about 4 seconds under load. The wait was widened; it was a test timing fault, not a product one.
+
+### Why this matters for the portfolio
+
+- A capture tool's worst failure is a confident zero. The fix was not only to read the new format but to make the same class of break visible the next time.
+- Taking over from another agent meant checking its work against the project's written decisions, not trusting the merge.
+
+---
