@@ -6636,3 +6636,34 @@ Karla asked whether Radar was fine with a deploy change that stopped every homep
 - The speed claim is measured end to end on production (24 to 7 minutes, then cached), and the review covered a teammate's change too, with numbers rather than opinions.
 
 ---
+
+## 2026-12-03 to 2026-12-04, Steve's notes now survive a dead Notion token, and Radar's hover text shows at once inside the window
+
+Radar reads Steve's Notion notes with a personal access token, so it can open new databases without each one being shared. Before Steve swaps in his own token, Peace asked for a check that Add my note, Audio and Video would all hold up, and sent a screenshot of a button's hover text drawn off the edge of the window and appearing about a second late.
+
+### What shipped
+
+- Radar `fe9f79c6`, live 2026-12-04 12:33 UTC. The push re-ran 3,180 tests, all passing.
+- When Notion refuses the token, every request already in flight retries on the backup connection, not only the first to fail. Peace is told once (Slack, then a phone alert if Slack fails), and no message names the person whose token it is, so swapping in Steve's token is a setting change.
+- An expiry warning in the last 7 days before the token's end date (set to 2027-12-03). Notion's API does not report expiry, so the date is typed in when a token is set.
+- One layer, `radar/components/HoverTips.tsx`, draws every existing hover text in the app (88 places, none edited): it shows about 0.1 s after the mouse stops, stays 8 px inside the window, hides on scroll and never shows mid-drag.
+- A read-only command that checks a new token against every note database before it is set.
+
+### Decisions worth recording
+
+- **Fall back only on "unauthorized", never on "not found".** "Not found" means the page is not readable, and the older connection can see even less, so switching then would hide the real cause.
+- **Replace the browser's own tooltip rather than shorten the text.** The native one cannot be moved or sped up, so the fix had to own the drawing. Taking over every existing `title` meant no button was edited, which kept the change reviewable.
+
+### Frictions and course corrections
+
+- **The fallback had a race nobody had seen.** It compared against whichever client was active at failure time, not the one that call had used, so in a four-database search only the first refused call fell back and the rest showed an error. Fixed by remembering the client per call, with a test that fails four calls at once.
+- **The first version of the hover box measured itself where the previous box had been**, so near the right edge it measured narrow and landed touching the edge. Found on a local copy before shipping.
+- **Peace's own Notion account cannot open Steve's new database**, so the live test note had to be created with Radar's token through the API, named as a test, and removed after.
+- **I muted the test video while checking it played**, and Peace then thought the audio was broken. Lesson: leave the user's browser as it was found.
+
+### Why this matters for the portfolio
+
+- Every path the client uses was run once on production with a real throwaway note (audio, video, adding the note to the roundup, the hover text, and the dead-token alert with a fake token), then cleaned up: the note trashed and its 8 media files deleted.
+- The failure case was designed for the person who will hold the token next, not the one who holds it today.
+
+---
