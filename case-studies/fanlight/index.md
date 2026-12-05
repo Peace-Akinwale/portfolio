@@ -350,3 +350,45 @@ Written on 2026-12-04 at the end of the session, from the repo's `decisions.md`,
 - Taking over from another agent meant checking its work against the project's written decisions, not trusting the merge.
 
 ---
+
+## 2026-12-05, two live-pilot failures traced to their mechanism and fixed, each proved against recorded answers before release
+
+Written the same day, from the Fanlight repo's git log and `decisions.md`, the private session handoff, the verification runs, and the replay scripts' outputs. Fanlight was being readied for Peace's CRM study: a real client tracked across Google AI Mode and ChatGPT. Each live pilot was checked by hand, and anything that saved wrong was fixed before the study could scale.
+
+### What shipped
+
+- **PR 39, app only (`8c4c26d`).** Google offered "Freelancer & Small Business CRM (Notion template)". The study client is called "Small Business CRM", so the run page counted the client as mentioned first and highlighted it.
+  - The client's name inside another product's longer name no longer counts, once that answer's name reading has finished.
+  - This applies on every surface that decides "mentioned": run page, runs list and filter, prompts, overview, client list, the side panel and the MCP tools.
+- **PR 40, extension 0.2.32 (`4c3b555`).** A signed-out ChatGPT answer ended with a four-question questionnaire drawn as radio buttons. Fanlight saved the questions and none of the 23 options.
+  - ChatGPT sends rich answers as a small UI program plus its own plain-text fallback. The fallback drops the options, and Fanlight saved the fallback.
+  - The reader now reads the program as text, never running it, and puts each list of options back under its question.
+- **Released and installed.** Both were released through CI, Railway and the published extension package. The package was installed in both Chrome profiles and checked file by file (14 of 14).
+- **Confirmed live.** A fresh ChatGPT pilot (run irxRFgsS) then saved all 22 visible options of its own questionnaire.
+
+### Decisions worth recording
+
+- **Proved each rule against what was already recorded, not only against new tests.**
+  - The questionnaire fix was replayed over 752 recorded ChatGPT sessions (1,516 answers). 114 answers changed, and every change was only added option lines.
+  - The name rule was replayed over every name and sub-phrase in the saved readings (181 names), and each name it removed was explained.
+- **Narrowed a rule after review rather than shipping it wide.** The first identity rule would also have hidden real mentions, "Dynamics 365" inside "Microsoft Dynamics 365" and "Bigin" inside "Zoho Bigin". A review caught this before merge. The rule now hides a name only in specific shapes (for example "Freelancer & X"), with tests for the cases that must still count.
+- **Left out what the page does not show.** Dropdown options (hidden until opened) and controls built from page data at run time are not saved. A complete-looking answer that adds invisible text would be wrong in a different way.
+- **Model labels left alone on purpose.** Google's picker showed a label Fanlight does not record. That was reviewed and logged as a possible feature for Peace to decide, not patched as a bug.
+
+### Frictions and course corrections
+
+- **The first full check of PR 39 ran against an old build.** The verification script launches whatever was built last; it does not build. Everything was rerun on a fresh build.
+- **The questionnaire fix needed three passes.**
+  - The first version handled only the shape in the failing run.
+  - An audit across the recordings found two more shapes, and a wrong label picked from punctuation.
+  - A review then showed that a substring check could silently skip a list whenever a short option like "Free" appeared in prose. It was tightened to whole lines, and the corpus confirmed no list had been lost.
+- **One browser test failed once during release.** A client-switch navigation missed its 5 second window. That test file was rerun in a fresh environment and all 17 tests passed. It is recorded as a timing flake, not hidden.
+- **The installed build and the published package differed by build ids only.** Peace's rule is that the installed copy must be the published build, so the exact production ZIP was installed and verified instead of the local build.
+- **Still open when the day paused.** The name reader skipped "WhatsApp" written inside a questionnaire option, and quotes show markdown backslashes. Neither is diagnosed yet.
+
+### Why this matters for the portfolio
+
+- A capture tool's job is to save what the user saw. Both failures were found by comparing the saved run with the live page line by line, then traced to the exact mechanism (a provider's lossy fallback, a whole-word match with no notion of product identity).
+- Every rule change was measured on hundreds of recorded answers before release, with the outcomes counted. "It passes my test" was never the bar.
+
+---
