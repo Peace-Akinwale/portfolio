@@ -6698,3 +6698,41 @@ On 2026-11-30, setting Audio and Video to Generate together on Steve's longest n
 - The report kept measured and inferred apart, including correcting my own earlier overstatement.
 
 ---
+
+## 2026-12-07, a changelog that "never changed" for five weeks was being read as one entry; DocsWatch now reads the whole page
+
+Peace asked about nine changes DocsWatch was holding for review. One was OpenAI's Codex changelog, flagged as "99% rewritten" after five weeks of reading as unchanged, even though OpenAI shipped 18 releases in that time. He asked why, then asked for the fix. The same session cleared all nine holds and checked that the site rebuild fixes from 2026-12-02 held.
+
+### What shipped
+
+- Radar `6cb9cb9f`, live 2026-12-07: the crawler first (snapshot, confirmed in the running container), then the git push for the web app and worker. The push re-ran 3,192 tests, all passing.
+- `radar/lib/docwatch/fetch.ts` reads a page up to 12 million characters, up from 3 million. A page past the limit is still read, cut, with a warning in the log.
+- A new test file, `fetch.test.ts` (3 tests), built from a synthetic 4-million-character list page. It failed on the old limit.
+- Nine held changes resolved on Peace's word: eight discarded as false alarms, and the Claude release notes published with a write-up I read for false claims before reporting it done.
+- A one-time check set for 2026-12-08, after the next daily pass, to confirm the page is read whole and makes no false change.
+
+### Decisions worth recording
+
+- **Fix the download, not the reader.** The Codex page is 4.3 million characters: one main block holding about 200 release entries. Cut at 3 million, the closing tag never arrived, so the reader fell back to the single biggest complete entry, 12% of the page. That entry did not change for five weeks. Changing the reader would have meant re-reading every one of the 500-odd watched pages. Raising the limit changed only this page, and the system's existing rule for "the page is now read a different way" takes a fresh starting point silently, with no false change.
+- **A page over the new limit is cut, not failed.** In this pipeline a failed plain fetch falls through to a paid browser service. Failing a huge page would have bought one paid run per day for it, forever.
+- **I withdrew my own advice.** I first told Peace to publish the Codex change. Once I traced the cause, it was two different releases compared with each other, so a write-up would have reported old features as removed. I told him plainly and he discarded it.
+
+### Measured
+
+- Full page through the real reader: 506,350 characters, 200 dated entries back to 2025-05-19, 39 ms. Two fetches a minute apart gave the same fingerprint. The same page cut at 3 million gives 38,883 characters, exactly what had been stored.
+- A pretend next release, run through the real compare and hold code: 158 ms, 510 lines added, not held.
+- Of the 113 pages read the same fallback way, only this one was affected. The three other stored pages over 3 MB were whole; their size is inlined styling.
+- Site rebuilds from 2026-12-03 to 2026-12-07 took 2.8 to 3.6 minutes (18 to 27 before the 12-02 fixes). All 912 published changes and all 673 listed pages were live. Ten changes sampled from July to December had working compare pages and saved copies.
+
+### Frictions and course corrections
+
+- **My first explanation was wrong.** I told Peace the reader picked one entry. The real cause was one layer earlier: the download was cut. I corrected it before building, after a review pointed out that the stored copies had no closing tag.
+- **The working folder had diverged from GitHub** (another session's docs commits, 65 commits behind), and the crawler deploys the working folder, not the commit. The fix was built and deployed from a clean copy of the live branch instead.
+- **The Publish call timed out in the browser** because it writes the article first (over 45 seconds). I checked the database instead of sending it again, which would have paid for a second write-up.
+
+### Why this matters for the portfolio
+
+- A monitor that reports "no change" is only as good as what it actually read. Here the silence was the bug. It was found by asking why a busy page went quiet, not by waiting for an error.
+- The fix was the smallest one that touched only the broken page, tested against the real page and a simulated next release before deploy, with production proof scheduled rather than assumed.
+
+---
