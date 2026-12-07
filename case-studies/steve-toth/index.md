@@ -6795,3 +6795,35 @@ Stripe's log showed 220 of 2,001 webhook deliveries to TothBot failing in a week
 - A fix for noise must not hide real failures: the rule was narrowed to the two message types that carry no money.
 
 ---
+
+## 2026-12-07, the team's Saturday email made easier to read by changing layout, not words, after a rewrite was rejected
+
+The Dec 5 team email ("The week in SEO and AI search") ran its top story as one 197-word block. Peace asked for it to read more easily. The first answer rewrote the stories; he rejected it on sight, and the shipped fix changes no word the writer wrote.
+
+### What shipped
+
+- Live on Notebook Radar since 2026-12-07 19:29 UTC (commit `e0e8294c`): in the Saturday email and on the week's page, no paragraph runs past 3 sentences. Code only adds blank lines; the stored digest is untouched.
+- Commenter names under each of Steve's posts now open that person's own LinkedIn comment. The scraper already received each comment's address; Radar had been throwing it away.
+- New or hard acronyms are spelled out once, at their first use, as "Competition and Markets Authority (CMA)". The list is 10 terms Peace approved (regulators, newer technical names, three retrieval terms). Everyday trade terms like GEO, CTR and SERP stay as written.
+- 3,222 tests pass. A test strips the inserted explanations and must get the original text back, so the rule "no word changes" is enforced, not promised.
+
+### Decisions worth recording
+
+- **Layout, not rewriting.** A whole-email mockup with rewritten stories and "why it matters" lines lost detail Peace valued ("the detail ... is better in the Before"). He spotted one dropped word ("surprised") and asked why it was gone. Everything was reversed and rebuilt as a pure layout change.
+- **Code, not the model.** All three changes are done by code at read time, so the writer's words cannot drift and old weeks benefit too.
+- **"First use" is per reader.** The email and the week page show the stories in different orders, so each counts first use in its own order.
+- **A short list, by Peace's cut.** A first list of 28 acronyms explained terms the team uses daily. Peace cut it to only what is new or hard to read.
+
+### Frictions and course corrections
+
+- The rewrite itself was the big one: built, mocked up in full, rejected, reversed the same evening.
+- Comment links worked on hand-made test data but linked only 5 of 13 names on real scraper output: the scraper sends the same comment twice in a run (416 repeats in one pull), which broke the "exactly one comment by this name" rule. Fixed by counting a repeated address once.
+- Running the acronym step on the eight weeks before Dec 5 found three bad spots that one week had not shown: text inside quotes was changed, a site name "AEO.so" was changed, and "an LLM" became "an large language model". All three now leave the text alone.
+- Not yet checked by a person: the live week page signed in, and a click on a comment link. The first email with all three goes out 2026-12-12.
+
+### Why this matters for the portfolio
+
+- When someone says copy is hard to read, the problem is often the shape, not the words. Change the layout first and offer wording changes as a separate question.
+- Test a text transform on real past inputs, not only the case it was built for; the edge cases live in the weeks you did not look at.
+
+---
