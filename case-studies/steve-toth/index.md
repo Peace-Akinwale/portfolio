@@ -6736,3 +6736,31 @@ Peace asked about nine changes DocsWatch was holding for review. One was OpenAI'
 - The fix was the smallest one that touched only the broken page, tested against the real page and a simulated next release before deploy, with production proof scheduled rather than assumed.
 
 ---
+
+## 2026-12-07, a reported paywall leak in TothBot proven fixed by replaying it against the code before and after
+
+Peace takes over day-to-day work on tothbot.ai while its lead developer is away. Steve had reported that a link inside a shared chat let a free member read a paid note. Instead of trusting the changelog or arguing from reading the code, the report was turned into a test that does exactly what Steve did.
+
+### What shipped
+
+- A plain-English onboarding doc for Peace covering how the app is built, who holds what, and the open questions, with every claim marked "checked" (seen in code, data or a primary source) or "reported" (someone said it).
+- A Go test that seeds a paid note, a Pro owner's shared chat linking to it, and a free member who opens the shared chat and follows the link. On the code from before December 1 (`be5a7f5f`) the free member read the whole note and spent 0 credits: the leak was real. On the current code (`f0465c02`) the page comes back empty and locked, still with 0 credits spent. The fix was commit `3aa9ffda`, live December 1.
+- The same afternoon, an outage was found: every TothBot chat answer failed on both models from about 17:21 UTC. The failed rows carried the AI gateway's request id, which the API stores only after the gateway accepts the request, so the failure was placed inside the gateway, with no deploy nearby. The two request ids went to the team for their server logs. Not fixed at the time of writing.
+
+### Decisions worth recording
+
+- **Read only.** The site was handed over mid-flight, so nothing in the app was changed, committed or deployed. The test ran in a throwaway copy against a throwaway database.
+- **One gap left open on purpose.** A signed-in free member can still read the whole text of a shared answer. That is a product choice, not a leak, so it was written down for the owners instead of being "fixed".
+
+### Frictions and course corrections
+
+- The handover notes said the site was frozen for the week. Peace corrected that, and the claim was removed from every note, the doc and the project memory the same day.
+- The local Go toolchain (1.27) would not build the API. The tests ran on the CI version (1.26.3) instead.
+- Diagnosing the outage meant sending a few test chats from Peace's account, and one misclick sent a suggested question. It was reported to him rather than hidden.
+
+### Why this matters for the portfolio
+
+- A security report closes when the exact steps are replayed against the code before and after the fix, not when someone says it was fixed.
+- During a handover, the most useful thing for someone new is a map that says how each fact is known, so the next person knows what to re-check.
+
+---
