@@ -6764,3 +6764,34 @@ Peace takes over day-to-day work on tothbot.ai while its lead developer is away.
 - During a handover, the most useful thing for someone new is a map that says how each fact is known, so the next person knows what to re-check.
 
 ---
+
+## 2026-12-07, Stripe's "failed" webhooks in TothBot traced to a timing gap at signup; first fix opened for review
+
+Stripe's log showed 220 of 2,001 webhook deliveries to TothBot failing in a week. Peace wanted to know whether customers were affected, then asked for a fix that would not lose anything a customer had typed in.
+
+### What shipped
+
+- Root cause: on a first checkout, TothBot creates the Stripe customer and attaches the card in one call. Stripe sends "card added" and "email updated" during that call, before TothBot has saved which account the customer belongs to. TothBot answered "no matching user" (500), and Stripe's retry an hour later worked. Signups were fine. The failures were noise.
+- Pull request notebookagency/stevetoth.ai#592, opened by Peace for the lead developer to review: an early card or email message that cannot be matched yet now gets an OK, without being recorded, so a later resend still applies. Payments, refunds and plan changes still fail when unmatched.
+- One older checkout route had depended on the retry to save the billing email. It now saves the email at checkout, so no customer has to type it again.
+- A new test (4 cases) failed on the live code with the production error and passed on the fix. The full API suite, vet and build passed on the CI's Go version. Not tested against real Stripe: there is no staging account.
+
+### Decisions worth recording
+
+- **Answer OK only for card and email messages.** Saving the customer link earlier was considered and rejected: the customer only exists once the same call returns. Answering OK to everything unmatched was rejected too, because it would let a lost payment message pass quietly.
+- **One behavior change accepted on purpose.** A first card that is declined is no longer saved an hour later as the card on file. Peace agreed it should not be.
+- **"Card removed" left out, in writing.** Stripe sends that message with no customer, so it can never match. It has never fired on this account and the app never removes a card, so the gap was written into the pull request instead of fixed blind.
+- **Refunds from Calendly left alone.** After the PR, new red rows turned out to be two $797 Calendly booking holds for Steve's Power 25 call, released within seconds with no money taken. The whole Stripe account sends every refund to TothBot, which has no account for them. Peace chose to leave that as it is.
+
+### Frictions and course corrections
+
+- The first plan would have lost the billing email on the older checkout route. Peace caught it ("Steve is keen about that"), and the fix and a test for it went in before the PR.
+- A draft of the PR ended with an open "question" about card removal. Peace asked for it to be checked and settled, so the PR reads as one finished change.
+- Peace's note to the developer first said "when the payment fails". No payment fails; that was corrected before sending.
+
+### Why this matters for the portfolio
+
+- Red in a payment log is not the same as lost money. Read one failed message end to end before deciding what kind of problem it is.
+- A fix for noise must not hide real failures: the rule was narrowed to the two message types that carry no money.
+
+---
