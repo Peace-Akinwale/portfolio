@@ -6875,3 +6875,44 @@ The entry above says "a rename-only wording change went live in the trial email"
 - A note in the code that says "not approved" does not stop that wording shipping. The only check that holds is a list of before and after wording put in front of the approver before the merge.
 
 ---
+
+## 2026-12-09, blind tests on five known bugs showed the bug hunt missed things because of what it skipped, not which model ran it
+
+Peace runs an automated bug hunt (his own `bug-hunt` skill) before shipping, and had been running it on the most expensive model, Fable 5.2, because he trusted it more. That burns his usage limit. He asked whether the cheaper Opus 5.5 could do the job without skipping files or missing logic, and whether the hunt helps ship good work at all. Instead of answering from opinion, the session tested it.
+
+### What shipped
+
+- A record of every past bug hunt on this Mac: 100 runs (53 Fable, 45 Opus, 2 Haiku). The two models had never hunted the same change, so no past evidence could settle the question.
+- Nine blind test hunts on Opus 5.5, read-and-report only, about 2.9 million tokens, 7 to 19 minutes each. Each ran on code frozen at the exact commit that shipped a real bug Steve's team had hit:
+  - the Radar roundup that put Steve's set-aside posts back;
+  - the coaching portal job that passed its tests and failed live for a week;
+  - the website deploy that deleted 2,523 live Docs Watch pages;
+  - the Fanout extension that captured no ChatGPT runs;
+  - the Lens export that listed every citation twice.
+- The lessons the bug library had learned from those five bugs were removed from a copy of the skill for the test, so the model could not be handed the answers.
+- Result: without new rules, Opus missed the roundup bug exactly as Fable had on Nov 30. With one new step it found all five.
+- The step ("Step 0b"), now in the skill and pushed to `Peace-Akinwale/bug-hunt`: read every other piece of code that writes the same data, and every piece that compares, counts or exports it; walk the user's real order of clicks; run real sample data to the final output before and after the change and compare; report older bugs found on the way; and never call a hunt done with any of that unread.
+- The same seven checks went into Peace's global instructions, to run while building, before any commit that touches stored data, a shared value or a background job. A separate hunt is kept for money, privacy, client data, deletes, deploys and anything the client uses.
+
+### Decisions worth recording
+
+- **Test, do not argue.** "Is the expensive model better?" was answered by replaying real misses, blind, not by comparing reputations.
+- **Blind means blind.** The library had already been taught the roundup bug after it happened, so the first test was not fair. It was thrown out and re-run with the library as it was on the day of the miss.
+- **The fix went into the process, not the model choice.** Every miss came from unread code that touches the same data, or from reading code without running real output. The model was never the deciding factor.
+- **Bug hunt moves to Opus.** Fable is not needed for it. That frees the expensive usage for other work.
+
+### Frictions and course corrections
+
+- The first answer, from reading logs alone, was "unproven either way". That was honest but not useful, and it led to the tests.
+- The first blind test was contaminated, as described above, and was caught before any conclusion was drawn.
+- The Lens bug took three tries. Reading the right code was not enough: Opus read the export function, saw the changed addresses, and still did not connect them. Only running real recordings through to the actual export file showed one page counted twice. That is the point Lauren Tan makes: a test can pass and the product can still fail.
+- The third Lens run also showed our own records were wrong. The duplicate citations were there before the change we had blamed. The project note was corrected.
+- A run count was misquoted as 52 and 44 for most of the day and fixed to 53 and 45 on a recount before it went into this log.
+
+### Why this matters for the portfolio
+
+- A claim about AI tooling ("this model is better at X") can be tested cheaply and blind against your own past incidents. That beats a vendor benchmark.
+- Most review misses are coverage misses. The reviewer never opened the file, or never ran the real output. A written ledger of what was read, and a before-and-after output diff, closed both gaps.
+- Material for an article: how to make a cheaper model as reliable as an expensive one on code review, with the test design, the five cases and the rules.
+
+---
