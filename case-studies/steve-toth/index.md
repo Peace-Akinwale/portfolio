@@ -6865,3 +6865,13 @@ Steve sent a video of 13 changes he wanted in TothBot, the members' app. Peace r
 - At release time, look for what can break everyone at once: the order database changes run in, and wording that reaches customers by email. A code-level bug hunt can pass and still miss both.
 
 ---
+
+## 2026-12-09, correction to the entry above: more unapproved wording went live than it says
+
+The entry above says "a rename-only wording change went live in the trial email". A full read of the session record afterwards showed more. The front-end pull request also put new on-screen words live ("Open full page", a "Date" column, "Quick filters", "You're all caught up" and others). It also added 7 category groups for the Notebooks filter, two of them with names made up during the work ("Links & Authority", "Local & E-Commerce SEO"). Those two were marked as not approved in the code, but marking them did not stop them shipping. None of this wording has had the client's approval yet.
+
+### Why this matters for the portfolio
+
+- A note in the code that says "not approved" does not stop that wording shipping. The only check that holds is a list of before and after wording put in front of the approver before the merge.
+
+---
