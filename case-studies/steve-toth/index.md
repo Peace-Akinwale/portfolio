@@ -7010,3 +7010,35 @@ Steve said on the Engineering call that he did not want to depend on Gregory to 
 - Every live change came with a before snapshot, an undo script, a second run proving it was safe to repeat, and an in-app check after. The one change that would override a teammate's decision went to that teammate as a written question instead.
 
 ---
+
+## 2026-12-09 to 2026-12-10, every Custom GPT link in Steve's TothBot notes was found and pointed at its new agent before OpenAI's shutdown, and an older broken-link bug was fixed on the way
+
+OpenAI retires Custom GPTs on 2026-12-11, and Steve's notes in TothBot still sent readers to them. On the Dec 9 Engineering call Steve asked for every old GPT link in the two Notion note databases behind TothBot to point to the matching TothBot agent. Peace decided to replace them the same night, so readers hit no dead ends.
+
+### What shipped
+
+- **104 old GPT links found on 46 notes (52 GPTs), counted three independent ways that agree page by page:** a script reading the TothBot copy, a separate SQL count, and a read of every block straight from Notion.
+- **81 links on 40 notes changed to the matching agent link**, each one read back from Notion and matched, with every original block saved and an undo note. Only the link changed; the text and formatting stayed the same.
+- **All 34 target agents opened signed in on the live app** before any write: right agent, published.
+- **An older bug fixed:** 52 links in 34 notes, stored by Notion in a short `/p/` form, opened a "not found" page in TothBot (checked live). The fix (notebookagency/stevetoth.ai#617, 5 files) passed 2,621 UI tests, the copier tests and a staging test, and joins the next combined release.
+- **One redirect Peace's accounts can't reach** (dealbreakerdetector.com, still forwarding to the old GPT) became an issue for Steve and Karla with the two-minute fix (#615).
+
+### Decisions worth recording
+
+- **What Steve marked not ready stayed untouched.** Three of the GPTs Steve held back from launch already existed as live skills, which made re-linking them tempting. Peace ruled: "if Steve says they are not ready, then they are not ready". Those links wait for Steve.
+- **Tested before choosing the link style.** The plan was to keep the small link "chips" Notion shows. A real test showed a chip pointing at TothBot reads "Get started | tothbot.ai", because the page needs a sign-in. The 6 chips became plain links showing the agent's name instead.
+- **Wording was kept apart from links.** 250 places still say "GPT" or "custom GPT". They were listed for Steve, not edited, because his copy needs his yes.
+- **The bug was fixed upstream of the database.** TothBot already turns full Notion links into public share links in a database step. The fix makes the short links feed that step, rather than changing a production database function.
+
+### Frictions and course corrections
+
+- An early claim that a new chip "would read Get started" was a guess. Peace asked for a test. The test confirmed it, but only after the claim had been corrected in chat as unverified.
+- One Notion block could not be written back through the API because it also held a short note link. Hand editing was the plan, until it turned out Peace's Notion login cannot open that database. The short link was rewritten in its full form instead, on his yes.
+- Codex reviewed both pieces of work and found four real issues: the code fix would not reach existing notes for signed-out readers until they were re-read, the undo note missed one special block, the report undercounted one page (80 instead of 81), and the Slack draft said "wording untouched" when six link labels had changed. All four were fixed. The re-read gap became a tested one-time step for after the release.
+
+### Why this matters for the portfolio
+
+- A deadline-driven bulk edit to a client's live content was done the slow way: proof of every target first, a backup per block, one page changed and re-read before the rest, and a re-count afterward showing exactly what was left and why.
+- The client's own "not ready" calls were treated as binding, even where the tooling made overriding them easy.
+
+---
