@@ -6947,3 +6947,35 @@ Steve gave the team an Authority Hacker membership and asked Peace to connect it
 - The work shows Peace using an outside expert source the way a researcher would: grounded questions, cited answers, and an honest split between what to adopt and what the team already does better.
 
 ---
+
+## 2026-12-09, Peace shipped his first TothBot release end to end, with production keys kept off every repo and real data tested on a private copy
+
+The evening after the TothBot handover call, Gregory sent the production settings file and set up a staging server, then went off for two days. Peace used them to build a safe way to test on real data, checked the revenue tracking due on the first trial charges, and shipped Steve's thought-starter change through the new staging process to live as release v1.1.5.
+
+### What shipped
+
+- **Production keys stored, not installed.** The file (79 keys, including a live Stripe key and the live database login) went into a locked file outside any repo, registered by name only. It was deliberately not put where the app's local runs read settings, because every local run would then have migrated the live database and held a live payment key.
+- **A private copy of live data.** A read-only copy of the production database (557 members, 50 agents, 354 notes, 16,716 knowledge-base chunks) runs on Peace's Mac with payments, email and analytics switched off, behind its own address, with a one-command refresh. Counts were compared against live after the first copy.
+- **Dec 11 revenue tracking checked.** The server-side purchase reporting was read, its 11 tests run, and live data compared: 41 paid invoices reported, every one of the 22 skipped had a consent reason, and 82 of the 119 open trials will report revenue when charged. Write-up `docs/plans/2026-12-09-014-tothbot-purchase-tracking-check.md` in content-ops.
+- **Thought starters moved into the database** (notebookagency/stevetoth.ai#613, issue #609). A `thought_starters` table holds the six cards under the empty chat; retired rows are the log of past sets Steve asked for. Tested on the private copy, reviewed by Codex, tested on staging under tag `v1.1.5-rc.1`, merged, and tagged `v1.1.5` on `main`. Live check: 6 live and 6 retired rows, row security on, the new cards visible on app.tothbot.ai. 2,619 app tests and every API test pass.
+- **Stripe sandbox pointed at staging**, at Gregory's request on the call: the existing sandbox webhook was edited, not recreated, so its secret stayed the same.
+
+### Decisions worth recording
+
+- **Database now, not next week.** Steve's issue asked for a code edit plus a log file, and Gregory had said "next week" for the database. Peace chose the database the same night because the team no longer wanted starters in code. The table doubles as the log, so there is one source of truth, not a file that drifts.
+- **The fastest fix for local chat was refused.** Plain chat failed on the private copy because its AI gateway was not running. Pointing it at the live gateway would have taken a minute, but every test chat would have landed in production's logs, so testing moved to staging instead.
+- **No release name was taken without asking.** The bare `v1.1.5` tag waited until Peace confirmed it, and until his other session had finished using staging, because any tag redeploys the shared staging server.
+
+### Frictions and course corrections
+
+- Two secrets leaked into the AI session's own transcript while the key file was being inspected: 8 characters of one token, then a whole unused token when the file was loaded the quick way. Both were told to Peace at once and written into the findings file with a rotation note, and the method was changed to reading one key by name.
+- Copying production failed twice: the hosted database cuts long single downloads. The copy was rebuilt to fetch one table at a time with retries.
+- Codex found three real issues after the first push: a small layout jump while cards loaded, wrong prompts showing if the app and API were ever out of step, and an ordering test that still passed with the sorting removed. All three were fixed and re-tested, and the ordering test was proven to fail without the fix.
+- An edit to the API spec rewrote every line ending (a 14,878-line diff for a 6-line change). It was caught before commit and redone.
+
+### Why this matters for the portfolio
+
+- Handed production access, the first move was to make it hard to misuse: keys outside every repo, a private copy with outbound services off, and the riskiest shortcut written down as refused.
+- The release went through every gate the team had agreed that day (local, outside review, staging, PR, version tag), on the first night those gates existed.
+
+---
