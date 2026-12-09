@@ -6827,3 +6827,41 @@ The Dec 5 team email ("The week in SEO and AI search") ran its top story as one 
 - Test a text transform on real past inputs, not only the case it was built for; the edge cases live in the weeks you did not look at.
 
 ---
+
+## 2026-12-08 to 2026-12-09, Steve's TothBot change list shipped as four reviewed pull requests, live in one release
+
+Steve sent a video of 13 changes he wanted in TothBot, the members' app. Peace ran it as one coordinating session that checked each ask against the code, split the work into eight separate sessions on their own branches, joined and reviewed them, and opened pull requests for the developer, Gregory, to review. Gregory merged all four on 2026-12-09 at 07:12 UTC as release v1.1.4.
+
+### What shipped
+
+- Live on app.tothbot.ai since 2026-12-09 07:21 UTC, checked on a real account after the deploy:
+  - Notebooks has Premium and Standard tabs as real pages, with dates on every note.
+  - A note opens in a side drawer over the list, from the list or the sidebar.
+  - The library is renamed Skills & Plugins at `/plugins`, and old `/prompts` links still land on it.
+  - A notification card closes for good, on every device.
+  - Hearted items come first.
+  - Sign-ins last 30 days and renew while used. Before, every member was signed out after 24 hours.
+  - Each note carries its Notion categories.
+- Four pull requests opened under Peace's own GitHub account: notebookagency/stevetoth.ai#594, #595, #596, #597. The front end had 2,557 passing tests at the last push.
+- Audio for TothBot's notes: 313 notes rendered in three runs with no failures, after a pilot of 3 was checked in the live app. A fix to the narration went live first. Before it, text inside bullets, toggles and callouts was never read aloud, and some real sentences were dropped as newsletter footers.
+
+### Decisions worth recording
+
+- **Everything as a pull request, nothing straight to production.** The repo has no staging, and a merge deploys at once. So the merge is the release, and Gregory stays the one who merges back-end and database changes.
+- **Build our own local test API instead of waiting for access.** The production API cannot be reached from a laptop. A local copy with made-up data and two test accounts let every change be walked in a browser without touching production.
+- **Front end built now, back end prepared on a branch for its owner.** Closing a notification on every device and sending note categories needed server changes. Those were written with tests and handed to Gregory as their own pull requests, not merged in quietly.
+
+### Frictions and course corrections
+
+- The go-live review found a real bug in the bell. Closing a card the server had already removed showed an error and flashed the card back. It was fixed and tested before the merge. The first version of that fix had its own hole when two cards were closed at once, and a new test caught it.
+- The biggest risk was not in the code. The database tool skips any change numbered below one it has already run. A teammate's open pull request used a number that would have hidden ours and broken the bell or Notebooks for everyone. It was written up for Gregory, who renumbered it at merge.
+- A rename-only wording change went live in the trial email without Steve seeing it. The team rule is now that Steve approves any copy change. Changing that email again needs a new database change, not a file edit.
+- On the audio work, one added line in the script writers' brief ("leave symbols out") made them drop meaning, so "<10 clicks" became "10 clicks". 161 symbols were put back by a script that refuses to change any word, and the rest by hand, all before those notes rendered.
+- Some progress headings in the working log were written without checking the clock and ran ahead of real time. They were marked as wrong in the log, and every heading after that came from a real clock reading.
+
+### Why this matters for the portfolio
+
+- One coordinating session with separate, briefed sessions per task can ship a list of changes in a day. The coordinating session has to check each claim against git and the live app itself.
+- At release time, look for what can break everyone at once: the order database changes run in, and wording that reaches customers by email. A code-level bug hunt can pass and still miss both.
+
+---
