@@ -6916,3 +6916,34 @@ Peace runs an automated bug hunt (his own `bug-hunt` skill) before shipping, and
 - Material for an article: how to make a cheaper model as reliable as an expensive one on code review, with the test design, the five cases and the rules.
 
 ---
+
+## 2026-12-09, the instructions every AI session loads were cut from about 126,000 characters to about 15,000, after an outside audit
+
+Steve gave the team an Authority Hacker membership and asked Peace to connect its AI knowledge base and ask it questions from his own work. Peace pushed back on the first, generic question list and had the questions drawn from his real history instead. One answer led to an audit of what loads into every Claude Code session, and to the cut.
+
+### What shipped
+
+- Ten questions built from 5,620 of Peace's own session messages (July to December), 192 handoff notes and about 140 pull requests across two GitHub accounts. Answers with source links: `docs/plans/2026-12-09-004-authority-hacker-questions.md` in `notebookagency/content-ops`.
+- The start-of-session audit (`docs/plans/2026-12-09-005-session-start-audit.md`): the project instruction file loaded about 31,500 tokens every session, held 7 rules that contradicted each other, misgendered Peace 8 times, named a hosting project deleted in October, and still loaded the rules of a pipeline retired in November.
+- The file now holds one current handoff per workstream, the open items for this week, and the rules that caused real incidents. It went from 125,950 to 14,726 characters. The old file is kept word for word in `docs/CLAUDE-archive-2026-12-09.md`, checked line by line against both the local and the GitHub copies before anything was removed.
+- Two clashing rules were settled by Peace: Lens work goes under his own GitHub account; the stevetoth.ai repo goes straight to `main` only when production is not affected, with Docs Watch site fixes still direct.
+- A new global rule: when a project is done, a model that did not write it reviews it, and Peace gets a paste-ready review prompt for Codex on request.
+
+### Decisions worth recording
+
+- **Questions from evidence, not a template.** The first list was six generic topics. Peace rejected it ("don't just ask generic questions"); the second list came from counting what actually recurs in his sessions and handoffs.
+- **Relocate, never delete.** Nothing left the instruction file until a word-for-word archive existed and was compared against every newer copy, because other sessions were committing to the same file the same afternoon.
+- **The rest of the cleanup waits.** Plugins, failing connections and old memory notes are listed with a proposal, not changed, because each one needs Peace's yes.
+
+### Frictions and course corrections
+
+- The first draft of the trimmed file dropped live items by date: a deadline due two days later, that day's handover call, a pull request that had already been closed and replaced, and three safety warnings for active work. A second-model review caught them before anything was committed, and they were put back.
+- Peace's "it depends" on the push rule was first written down too broadly, which would have overturned his October rule for one part of the site. It was turned into one question, and he kept the old rule there.
+- The outside service's advice was weakest exactly where the team's own tools are strongest (watching vendor documentation pages, capturing what AI answers cite). Those answers were recorded as "we are ahead", not adopted.
+
+### Why this matters for the portfolio
+
+- AI agents get worse when their standing instructions grow without pruning: the same tool that writes the rules has to be told to audit them. A measured cut (126,000 to 15,000 characters) with nothing lost is a repeatable service.
+- The work shows Peace using an outside expert source the way a researcher would: grounded questions, cited answers, and an honest split between what to adopt and what the team already does better.
+
+---
