@@ -6979,3 +6979,34 @@ The evening after the TothBot handover call, Gregory sent the production setting
 - The release went through every gate the team had agreed that day (local, outside review, staging, PR, version tag), on the first night those gates existed.
 
 ---
+
+## 2026-12-09 to 2026-12-10, TothBot agents got Steve's "Instructions" fix on live, a 10-day-old broken download was traced and fixed, and a bigger change was sent to its owner instead of built
+
+Steve said on the Engineering call that he did not want to depend on Gregory to load new skills and agents, and that every agent must explain itself when a member clicks "Instructions". Peace's session checked what was actually left to load, fixed what was broken, and stopped at the one change that was Gregory's to make.
+
+### What shipped
+
+- **Nothing was left to load, and that was proved, not assumed.** All 52 skill files in Karla's Drive folder were matched to database rows by size and date, Karla's import workbook was matched row by row (52 real rows plus 1 template row), and the "zip" everyone mentioned turned out to be the same folder downloaded.
+- **Steve's "Instructions" ending added to the 13 agents loaded Dec 9.** The paragraph is the same text, byte for byte, as on the 28 older agents (same fingerprint on all 28). One transaction on live touched only those 13 rows. Each grew by exactly 397 characters, and nothing else changed (no version bump, no member notifications). All 13 were tested in the app first, including the 5 whose prompts tell the model to refuse prompt requests. An outside model review (Codex) found no problems.
+- **The Dead Proposal Follow-Up download fixed.** It had returned 404 on live since its Nov 30 load. Cause: the file was stored with the label `text`, and the download route only reads `file`. One row was relabeled after a check that the stored bytes really were a zip. Live went from 404 to 200, checked in the browser.
+- **Every agent's PDF knowledge file read against its prompt.** 31 PDFs never reach the model. For 5 agents that is a big loss: one keeps half its own instructions in the PDF, and another must score against 32 questions it never sees. Measured: sending the files as plain text costs about 4 times less than sending PDF pages (Naval's transcript: about 63k tokens as text against 233k as a PDF).
+
+### Decisions worth recording
+
+- **The owner's earlier choice held.** Making agents read their PDFs looked like an easy win. But Gregory had kept files out on purpose in November, because raw file bytes were burying the instructions. Peace asked "which one did Gregory choose?" before picking any option, and the work became a GitHub issue to Gregory (notebookagency/stevetoth.ai#614) with the findings and costs, not a build.
+- **Direct database change over the admin screen, for a stated reason.** The admin edit route can only edit agents the signed-in admin owns, raises the version, and can notify members. A guarded SQL update in one transaction, with a before snapshot and an undo file, was the narrower change.
+- **The live write waited for Peace's own words.** His approval first arrived relayed through another session. The change was prepared and tested, but run only after he said yes in this session.
+
+### Frictions and course corrections
+
+- A first "nothing left to load" claim rested on file sizes alone. A reviewer pushed for the import workbook check and a byte-level check of the paragraph, both done before the write-up.
+- A safety check in the SQL script failed on the first local run: the database evaluates `1/0` before the condition, so the guard always tripped. It was rewritten with explicit error blocks. Nothing was written.
+- Claude proposed renaming the older agents' "How to use me" button. Peace said every agent already shows "Instructions". The app does rename it on screen, so the proposal was withdrawn and the write-up corrected.
+- The first test ran outside the app, because the test browser was signed in to a Free account behind a paywall. Peace pointed to his own Chrome, and all 13 agents were then tested in the real app.
+
+### Why this matters for the portfolio
+
+- The broken download is a general bug class: two loaders wrote different labels for the same thing, and the reader only accepted one. It hid for 10 days because nothing errored. It was found by listing the rows the reader's own query skips.
+- Every live change came with a before snapshot, an undo script, a second run proving it was safe to repeat, and an in-app check after. The one change that would override a teammate's decision went to that teammate as a written question instead.
+
+---
