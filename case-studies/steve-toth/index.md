@@ -7107,3 +7107,35 @@ Gregory, TothBot's lead developer, went off for two days right after agreeing a 
 - A bug report from the CEO turned into a product decision in one exchange, because the diagnosis separated "broken" from "working as designed, explained badly".
 
 ---
+
+## 2026-12-10, Steve said Lens "strips the HAR"; the real ask was found in a two-week-old Slack thread, fixed, shipped with a month of Lens work, and every older recording re-read
+
+On the Dec 9 engineering call Steve said the team uses Lens only to record a full HAR, because the reduced files are missing data, and put Peace in charge of Lens. This session reviewed the six workstreams Codex had built from that call, fixed what three outside reviews and a bug hunt found, traced what the strategist (Simon) had actually asked for, and shipped all of it.
+
+### What shipped
+
+- **notebookagency/Lens#29**, merged on the lead developer's go-ahead: two earlier filter and reading PRs (#26, #27), Codex's six workstreams (keep more data in the saved HAR, a refresh tool for older recordings, build identity on `/health`, chat on a recording, a compare screen, an audit), and the review fixes. 964 Go tests passed, 0 failed, on a throwaway database; the web build and 23 web checks passed.
+- **"Complete HAR files (zip)"** in the Library: the same file as a recording's "Download complete HAR", for a whole date range at once. Simon had asked for this on Nov 25 because he was downloading 20+ files one by one. The zip that #27 added held only the privacy-masked copy, which is the "stripped" file Steve described.
+- **A compare screen that only calls a match "manual" when the user picked it**, a "Confirm this row" button, a failed edit that no longer wipes the user's work, and links that count as the same page with or without `www.` or over http or https.
+- **Every older recording re-read:** an org-wide backfill from Peace's signed-in browser moved all 887 recordings onto the new reader (18:00 to 19:52 UTC), checked with counts from the export only.
+
+### Decisions worth recording
+
+- **The complaint was traced before anything was built for it.** Slack showed Simon's two asks from Nov 25: citations missing from the JSON downloads (already fixed and live since Nov 26, but nobody had told him) and a bulk HAR download (not met by the zip that had just been built). Fixing the guess ("strip less") would have missed both.
+- **Two zips, not one.** The complete copy is for the team, the masked copy for sharing outside it, each with hover text saying which it holds. Access did not widen: any team member could already download a complete HAR one at a time.
+- **The refresh of older recordings' HAR copies was held back.** Peace said yes, then chose to wait for the lead developer, because the tool's own runbook asks for a server backup and a disk check first, and only he can reach the server.
+- **A September experiment stayed off GitHub.** A scan before pushing found five recordings in its history, three from logged-in accounts, and Peace's rule is that HAR files are never committed.
+
+### Frictions and course corrections
+
+- An outside review (Codex) showed the first compare fix guessed the user's picks from the final grid and labeled an untouched guess "manual". The screen was changed to send the real picks; a second review found two more gaps, fixed with a test that walks every sequence of up to three edits.
+- A bug hunt on those fixes found a label that claimed Lens had guessed a pairing it never made, and that the big test checked a Go copy of the screen's rules rather than the screen. A shared file of edit sequences now runs through both.
+- **The first deploy failed.** The server builds the web app from its own folder only, and a web check imported a test file from elsewhere in the repo; every local check had passed because the whole repo was present. The live site kept the previous build. A one-line fix, proven by building an isolated copy of the folder, went live 10 minutes later.
+- Peace asked what saving the September experiment to GitHub meant; Claude started to do it instead, and was stopped by the scan, not by the question.
+
+### Why this matters for the portfolio
+
+- A CEO's one-line complaint was turned into the user's actual asks by reading the record, not by guessing, and the most visible fix had already shipped two weeks earlier without anyone closing the loop.
+- A failed production deploy was diagnosed from the build log, fixed and redeployed in minutes, with the live site never down; the lesson went into a reusable check.
+
+---
