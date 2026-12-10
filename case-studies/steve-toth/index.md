@@ -7164,3 +7164,37 @@ After the Dec 9 TothBot call, one session acted as the hub: it checked access, r
 - A deliverable for the CEO was verified row by row against the source data before it was handed over.
 
 ---
+
+## 2026-12-10, four TothBot billing and email releases in one day, a trial email that linked to the test site was caught and fixed for the 13 members who got it, and a five-agent bug hunt turned into four fix PRs, each proven against the old code
+
+With the lead developer away, Peace shipped the "trial starts only after the bank approves" change (#621, v1.1.7), then the fixes it surfaced: trial emails that linked to stg.tothbot.ai (#622, v1.1.8), Steve's new trial reminder copy (#627, v1.1.9), and a payment error members could not close inside the checkout (#628, v1.1.10). He then asked for a deep bug hunt on all of it and for every finding to be fixed.
+
+### What shipped
+
+- **Live:** v1.1.7 to v1.1.10, plus the API tests split into three parallel CI jobs (#625). The new email copy was checked in the live database after deploy (rows updated 18:23:25 UTC).
+- **The 13 members whose 3-day reminder linked to the test site** got the same email again with the live link. Postmark showed 13 of 13 delivered and none with a staging link.
+- **Four fix PRs, none merged yet:**
+  - #629: one bounced address no longer stops every later trial reminder and failed-payment email.
+  - #631: six findings on #621, two of them older bugs: another plan's paid invoice cleared a member's past-due timer, and another plan's refund ended a member's real plan.
+  - #624: four review fixes on the cleanup layer.
+  - #630: three traps in the CI split.
+- **Proof:** every one of the 17 new checks across the three code PRs failed when run against the old code (a `go test -overlay` of the old files) and passed with the fix. "Normal case still works" twins passed on both. The CI split was checked to deal all 344 tests into exactly one share each (115, 115, 114).
+
+### Decisions worth recording
+
+- **The resend used the email members had already received, not Steve's new copy.** The first draft said the cancel link "doesn't work"; Peace rejected that ("we can't say that"), then rejected the new longer email ("the email they got isn't that long"). The fix was the same short email with the right link.
+- **The payment error moved inside the form instead of staying as a longer-lasting pop-up.** Making the toast stay looked like the fix, but a modal dialog blocks clicks outside itself, so the toast could not be closed. An inline error by the pay button is the standard pattern and needs no click.
+- **No new database migration in any fix PR.** A migration merged with a lower number than one already applied is skipped, and staging had already run #624's. The refund fix asks Stripe which subscription an invoice bills instead of adding a column.
+
+### Frictions and course corrections
+
+- **The quick bug hunt on the toast change passed it; Peace found the dead close button on staging in a minute.** The hunt only read code. The lesson ("a toast raised inside a modal can't be clicked; test it in a real browser at phone size") was added to the bug-hunt skill.
+- Claude said a deploy could overwrite the email copy in Supabase; Peace challenged it, and a check showed only a new migration rewrites those rows.
+- The fix PRs for #621 and #624 overlap in five files. Instead of leaving that to the reviewer, the branches were test-merged and the exact resolution was written into #631's description.
+
+### Why this matters for the portfolio
+
+- Live billing changes went out the same day with members' money protected. When a real email went wrong, the affected members were found and fixed within hours, with delivery verified.
+- Fixes were never claimed from passing tests alone: each was shown to fail on the code it replaces, which is the difference between a fix and a guess.
+
+---
