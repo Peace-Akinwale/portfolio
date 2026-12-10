@@ -7042,3 +7042,35 @@ OpenAI retires Custom GPTs on 2026-12-11, and Steve's notes in TothBot still sen
 - The client's own "not ready" calls were treated as binding, even where the tooling made overriding them easy.
 
 ---
+
+## 2026-12-09 to 2026-12-10, Steve's "let me X a category" ask became a filter that opens in one click, lets the page scroll, and never opens the card under a closing tap, after two outside reviews and staging each caught a real bug
+
+On the Dec 9 TothBot call Steve showed that a chosen category on the Notebooks page could only be removed by reopening the "Filter by" menu and unchecking it, and that reaching the categories took two clicks. Peace's session built the fix as notebookagency/stevetoth.ai#616 (front end only), and Peace widened it while testing: the page should scroll with the menu open, the menu should not jump when a box is ticked, and a click anywhere on a chip should remove it.
+
+### What shipped
+
+- **A chip per chosen category, and a click on it (name or X) removes only that one.** The list, the menu checkmarks, Reset Filters and the existing `filter_toggled` analytics event stay in step. Each chip is a real button named "Remove <category>" for screen readers; focus moves to the next chip after a removal.
+- **One click to the categories.** A menu with a single group opens straight onto its checkboxes. Menus with several groups (Agent Library, Skills & Plugins for Pro) kept their group rows. No on-screen wording changed, because member-facing words need Steve's yes.
+- **The page scrolls while the menu is open, and the menu no longer jumps.** The chips moved out of the menu button into their own box beside it, so the first chip no longer pushes the button, and the menu hanging from it, onto a new line.
+- **6 commits, ui/ only; 252 test suites and 2,642 tests pass; production build passes.** Tested on staging in desktop, 375px, light and dark, plus Peace's own phone on an earlier build.
+
+### Decisions worth recording
+
+- **A non-modal menu, with one click deliberately thrown away.** The scroll lock Peace hit comes from the menu library's "modal" mode. Turning it off would let a click that closes the menu also open the note card underneath. The fix drops exactly the click of that one press and nothing else: never a keyboard click, never another finger's tap, and it ends on its own when the press is over.
+- **Behavior first, wording held.** Steve also suggested relabeling the button "Filter by category". The one-click behavior shipped without the new label; the label waits for Steve and the copy owner.
+- **Shared component, all pages checked.** The control is shared by three pages, so the change was checked on each, rather than scoped to Notebooks and leaving the others inconsistent.
+
+### Frictions and course corrections
+
+- Peace first tested on a different local build (the main-branch checkout), saw no X, and asked "what exactly did you do?". The session had to point him to the right address before anything else.
+- The first build kept the menu modal, so it still locked scrolling and jumped when a box was ticked. Both came from Peace's own test, not from the session's checks.
+- A first outside review (Codex) found a click blocker that could stay on forever if the mouse was released outside the window, focus logic that worked by position instead of identity, and a broken developer page. A second, narrower Codex review of the fix found that a second finger turned the blocker off, that phones can send the click late, and that slow chip removal lost focus.
+- The staging retest then caught what both reviews and the tests missed: while the menu fades out, a second finger counts as a new outside press, and the code swapped one blocker for another. The fade-out does not exist in the test environment, so only a real browser showed it. The fix keeps one blocker per press.
+- An existing test turned out to be flaky on the old code too, and was made reliable along the way.
+
+### Why this matters for the portfolio
+
+- A small UI ask hid a cross-cutting interaction problem (scroll, click-through, multi-touch, focus). Each layer of checking (unit tests, two outside model reviews, staging in a real browser, the owner's phone) caught something the previous layer could not, and every finding was fixed with a test that fails on the old code where the test environment allows.
+- Release discipline on a shared staging server: every deploy was cleared with the session coordinating the release first, built on top of the release branch so nothing was rolled back, and reported back with the exact commit tested.
+
+---
