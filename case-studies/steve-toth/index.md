@@ -7139,3 +7139,28 @@ On the Dec 9 engineering call Steve said the team uses Lens only to record a ful
 - A failed production deploy was diagnosed from the build log, fixed and redeployed in minutes, with the live site never down; the lesson went into a reusable check.
 
 ---
+
+## 2026-12-09 to 2026-12-10, one coordinating session ran four TothBot fixes overnight, then built Steve a lookup of every note so he could replace dead Notion links himself
+
+After the Dec 9 TothBot call, one session acted as the hub: it checked access, read both call transcripts, started one child session per task (the India card payment screen, the category chips, the old Custom GPT links, the skills and agents) and steered them through the night. Each child's work is its own entry above. On Dec 10 Steve asked in Slack for every TothBot note's link, title and notebook, because old Notion note links are no longer shared and people were requesting access.
+
+### What shipped
+
+- **A lookup page of all 355 TothBot notes** (255 SEO Notebook, 100 AI Notebook), read from the live database: title, notebook, the old Notion link (clickable) and the TothBot link. Every one of the 355 rows was read back from Notion and matched against the database. A CSV copy exists for find-and-replace.
+- **Hub corrections that changed the children's work:** re-reading Steve's exact words on the engineering call widened the GPT task from "list the links" to "swap every link in Notion and flag the wording", and found that the 13 new agents lacked the "Instructions" ending Steve had added to the 28 older ones.
+
+### Decisions worth recording
+
+- **What Steve asked for was not what he needed.** He asked for a list of URLs; his follow-up showed he wanted to replace old links. The page became a lookup keyed on the 32-character Notion page code, which every old link ends with, whatever address it used.
+
+### Frictions and course corrections
+
+- Notion's connector turned every Notion link into the page's title, hiding the address. Claude told Peace a clickable old link was impossible; Peace asked "you sure?", a test on a throwaway page found a way that works, and the column was rebuilt. The lesson was saved for future sessions.
+- The first build showed only the page code; Peace's questions ("what will he do with this?") exposed that the column needed explaining and then a real link.
+
+### Why this matters for the portfolio
+
+- Running several workstreams at once through one coordinator kept each piece reviewable on its own, and the coordinator's job was mostly checking the brief against what the owner actually said.
+- A deliverable for the CEO was verified row by row against the source data before it was handed over.
+
+---
