@@ -7074,3 +7074,36 @@ On the Dec 9 TothBot call Steve showed that a chosen category on the Notebooks p
 - Release discipline on a shared staging server: every deploy was cleared with the session coordinating the release first, built on top of the release branch so nothing was rolled back, and reported back with the exact commit tested.
 
 ---
+
+## 2026-12-09 to 2026-12-10, with the lead developer away, Peace shipped TothBot's refund fix, bundled a night of fixes into one release, and turned a bug report into Steve's product decision, live the next morning
+
+Gregory, TothBot's lead developer, went off for two days right after agreeing a release rule on the Dec 9 call: tag, test on staging, open a pull request, two sets of eyes, then Peace may merge. Peace's coordinating session used that rule for the refund fix, then for the whole night's work, then for Steve's answers the next morning.
+
+### What shipped
+
+- **Refunds tied to the payment they are about, carried out once** (notebookagency/stevetoth.ai#611), and **a daily resend of billing alerts that failed to send** (#612). Four outside review passes (Codex) before merging. Tested on staging with a $444 test payment: the account moved to Free and the sandbox subscription was canceled the same second; asking twice could not run it twice.
+- **v1.1.5: eight fixes in one merge** (release PR #619): refunds, short Notion links, filter chips, a fixed API spec, win-back offers refused while switched off, team invite emails switched off, and a green Connect MCP button. The release branch was file-for-file identical to the build tested on staging.
+- **A one-time re-save of 34 Notion notes** so a short-link fix reached readers who are not signed in. After the next hourly copy, none of the 34 notes on live held a broken short link.
+- **v1.1.6, Steve's decision on bug #604** (PR #620): a Free member who never had a trial now sees "Start a 14-day free trial to access this note" on a Premium note instead of "Upgrade your plan to access this feature", gets a link to the free standard notes, and sees the same trial offer after unlocking a note. In the same release, on Steve's word: Connect MCP stays green for Free members, and a filter was renamed "Local SEO". Tested on staging with a new Free account; merged at 08:39 UTC, live at 08:43 UTC.
+
+### Decisions worth recording
+
+- **One merge instead of seven.** Each merge to `main` runs a paid deploy of about 15 minutes, and the organization was already over its free GitHub Actions minutes for the month. Peace had every session test on staging and report to one coordinator, which merged once.
+- **#604 was diagnosed, not patched.** Steve reported that people who signed up from a shared note hit a paywall after one note. The code and a copy of the live data showed nothing was broken: the shared note linked to a Premium note, which only the Annual plan opens, and the paywall said nothing about the four free notes left. Peace put two options to Steve in plain words; Steve chose to keep Premium premium and sell the trial, and gave the wording himself.
+- **Agents were left alone on purpose.** Steve asked for the same wording on agents. The check showed Free members already get a "Try Pro free for 14 days" pop-up there, and the shared agent page does not exist yet, so nothing was built for it.
+
+### Frictions and course corrections
+
+- The first refund version locked the database row while it called Stripe. A test with production's limit of 4 connections showed the whole API hanging at 4 parallel requests; it was rebuilt to claim the row with a short write instead.
+- A parallel session's migration got a higher number than the refund migration, so production would have skipped the refund one. Caught on rebase and renumbered.
+- A Codex review found four problems in the first daily resend; Peace dropped it, then asked for it back, and a narrower rebuild passed review.
+- On staging, the long trial label squeezed the toast's message to one letter per line, making it 1,042 pixels tall. No test could see it; the browser pane could not even screenshot it, so it was measured, fixed by stacking, and re-measured at 159 pixels.
+- A bug hunt over v1.1.6 found that a paid member who had already clicked Connect MCP would see it flash green on every page load. Fixed with a test before merging.
+- Staging first ran on live Stripe keys, found by signing a harmless test message with each webhook secret. Peace told Gregory; it was switched to sandbox keys.
+
+### Why this matters for the portfolio
+
+- Shipping safely without the lead developer: a written release rule, a staging server, one coordinator, one merge, and every gap reported to the owner on the pull request instead of fixed silently in his code.
+- A bug report from the CEO turned into a product decision in one exchange, because the diagnosis separated "broken" from "working as designed, explained badly".
+
+---
