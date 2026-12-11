@@ -7311,3 +7311,44 @@ and built the name-and-link list the founder wanted for a public post the same d
   the client's own assumption was corrected with evidence rather than followed into a dead link.
 
 ---
+
+## 2026-12-11, the founder's one-line wording ask became a new button on every premium agent, tested on staging and the live site, and shipped on its own release
+
+The founder asked in Slack that shared premium links say "Start a 14-day free trial to access this note", and "this
+agent" for agents. Notes already had it. Agents had no paywall wording at all, so the ask was really a small feature.
+
+### What shipped
+
+- **A trial button under the PREMIUM badge on every premium agent** (TothBot v1.1.12, one pull request): Free members
+  who never had a trial see the trial wording, Free members who already had one see the upgrade wording, Pro members
+  see nothing. The shared-note page was brought onto the same rule in the same change.
+- **7 new tests**; the full suite ran at 254 suites and 2,671 tests before merge.
+- **Four member types checked on the staging site** (signed out, Free, Free after a trial, Pro), and on the live site
+  signed out and on a fresh Free account. The live release's files were confirmed identical to the staging build.
+
+### Decisions worth recording
+
+- **A button on the agent page, not new wording somewhere else.** A shared agent link already sends signed-out
+  visitors to sign-up and back, so the only place a Free member meets the paywall is the agent page itself. Peace
+  picked that placement from the options offered.
+- **Shipped alone.** With the lead engineer away, Peace merged it himself and asked for it on its own release. Before
+  tagging, the session confirmed the last release equalled the main branch, so nothing unreleased rode along.
+- **The live Free check went to a second agent.** Claude may not type passwords on the production site, so it ran the
+  signed-out check itself and wrote a step-by-step test prompt (including deleting the test account) for another
+  agent. "Free after a trial" cannot be made on live without a real card, so that case rests on staging.
+
+### Frictions and course corrections
+
+- A pre-merge bug hunt found the new button opened the upgrade pop-up without the analytics event every other paywall
+  sends, so the team's funnel would have undercounted it. Fixed with a test before merge.
+- The shared staging site had to wait: another session's release tag was about to redeploy it, which would have
+  replaced the build mid-test. The deploy was queued right after that tag's deploy.
+- The second agent flagged 17 old ChatGPT links in two notes. Each was checked against the earlier approved list:
+  all had been left on purpose (OpenAI's own examples and sample chats), so nothing was changed.
+
+### Why this matters for the portfolio
+
+- A vague-sounding copy request was traced to the real gap, built for every member type, and verified on the live
+  product within a working day, with the limits of what was tested stated plainly.
+
+---
