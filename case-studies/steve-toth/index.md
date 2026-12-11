@@ -7416,3 +7416,32 @@ OpenAI announced that its text-to-speech models (`tts-1`, `tts-1-hd`, `gpt-4o-mi
 - The riskiest step turned out to be an ops command in the runbook, not the code. Checking how each step gets its settings caught it before it reached the team.
 
 ---
+
+## 2026-12-11, a billing lead's "is the member charged $27 or $37?" was proved from a real payment, and the one member whose price page was wrong was found and fixed
+
+The billing lead asked two things about TothBot's annual plan, whose price rises in steps as seats sell ($27/month for the first 150 members, then $37): was a member who signed up last week really on the free trial, and would "Pay now" during a trial charge the $27 they signed up at or today's $37? Both answers came from live data, read-only, before any code was touched.
+
+### What shipped
+
+- **Answers, with a paste-ready reply:** the member was on a normal 14-day trial at $27 (their "Free" was most likely the library that stays locked until a trial is paid). Pay now charges the sign-up price plus tax. Proof: a $27 member paid $324 for the year with Pay now at 17:38 UTC that day, when new members were already on $37.
+- **Checked four ways:** the code path, all 123 open trials against Stripe (every saved price matched), a local test that moves the price mid-trial, and a Stripe test-mode run ($324 + 13% Ontario tax = $366.12).
+- **Found on the way:** one paying annual member, who joined Dec 6 at $37, had no saved price, so the billing page showed $27 while Stripe billed $444 a year. Every other paying annual member matched Stripe. $37 was the correct price for them: the 150 founding seats ran out on Dec 3.
+- **Fixed in two parts:** a guarded one-row update on live (on Peace's go-ahead) saved their $444 price; and the billing page now prices any member with no saved price by their seat number, with a test that showed $27 for a $37 seat before the change. The code fix went into the open grace-period PR (#635) rather than shipping alone.
+
+### Decisions worth recording
+
+- **Seat number as the fallback, not a live call to Stripe on every page load.** Seat order is the rule checkout prices by. Before relying on it, it was checked against all 187 members who do have a saved price: it matched every one. A saved price still wins.
+- **The data repair leads; the code is a safety net.** The repair also fixes plan changes and offers for that member, which read the saved price too. The SQL was written guarded, with an undo line, and run only after an explicit yes.
+
+### Frictions and course corrections
+
+- **The first explanation for the missing price was wrong.** "Pay now did not save prices on Dec 6" did not hold: another member had used Pay now on the same release and had a price saved. Tracing it showed this member's trial had started on a path that saved nothing at the time; both gaps had been closed on Dec 10, leaving one member over.
+- **The Stripe test-mode run posted events to staging** while another session held staging for its own test. Nothing was deployed, but the other session had to be told what to ignore. That went into the project memory as a rule for future test-mode runs.
+- **The test-mode run's own last check failed** only because it compared the amount paid, tax included, to $324. Reported as such rather than hidden.
+
+### Why this matters for the portfolio
+
+- A pricing question was answered with a real payment from that afternoon, not with "the code looks right".
+- The fix was sized to the evidence: one member was wrong, so one row was repaired with sign-off, and a small guard was added so the same gap cannot show a wrong price again.
+
+---
