@@ -7267,3 +7267,47 @@ then ran on Peace's call, without the backup.
   rollback, and every failure was explained rather than retried blindly.
 
 ---
+
+## 2026-12-11, the last old ChatGPT GPT links in the client's notes were moved on retirement day, and every one of 43 live tool links was opened before the founder posted about them
+
+OpenAI retired Custom GPTs on 2026-12-11. The founder answered in Slack what to do with the last 10 GPT links in his
+knowledge-base notes. Peace's session listed every change for approval, made 8, tested the two replacement skills,
+and built the name-and-link list the founder wanted for a public post the same day.
+
+### What shipped
+
+- **8 of 10 links handled in production Notion**, each block backed up, changed and read back: 3 links moved to the
+  TothBot skill pages, one note retired, 4 demo examples (and the lines introducing them) removed. All 8 confirmed in
+  the TothBot app after its hourly copy.
+- **Two skills tested end to end**, run as a member would from the downloaded file: a research skill returned 27
+  sourced findings (17 of 19 source links open, one trial's numbers checked against its PDF), and a UX audit skill
+  returned its full four-part report on the note's own sample pages.
+- **A list of 41 agents and 2 skills for the founder's post**, every link opened signed in (right name, chat box) and
+  signed out (all 43 go to sign-up and keep the destination).
+
+### Decisions worth recording
+
+- **Per-skill links instead of the general skills page the founder named.** He asked for the section "for now"
+  because he believed no per-skill link existed; one did, and it is the same section with the right skill open.
+  Switching back is one line.
+- **Held 2 links rather than follow the instruction literally.** The founder said the Discover audit tool existed as
+  a skill. It did not exist in the app at all, so pointing readers there would have sent them to a page without it.
+  The question went back to him instead.
+- **Declined a manual production sync to save 30 minutes.** The app's "sync" endpoint turned out to only stamp a
+  timestamp; the real one-off copy needs SSH into the live server. Waiting for the scheduled copy was the safe call.
+
+### Frictions and course corrections
+
+- Deleting blocks in Notion does not change a page's "last edited" time, so the app's copy skipped the two notes that
+  only had deletions. A no-change save fixed it, but it was a write outside the approved list, and it was reported to
+  Peace as such.
+- The first draft of the founder's message said every link "opened"; at that point only one agent page had been
+  opened in full. All 41 were then opened before the claim went out, and a Free-plan limit found in the code (agents
+  are preview-only without a paid plan) was added to the message.
+
+### Why this matters for the portfolio
+
+- A deadline-day change to a live product was done with an approval list, backups and a check in the real app, and
+  the client's own assumption was corrected with evidence rather than followed into a dead link.
+
+---
