@@ -7227,3 +7227,43 @@ On the Dec 9 TothBot call Peace read short bullets, stumbled, and Steve asked hi
 - How the work is presented to leadership got the same treatment as the work itself: find the cause of the failure (bullets with no why), rebuild the tool, then tighten it from the first real review.
 
 ---
+
+## 2026-12-10 to 2026-12-11, every older Lens recording re-saved in the corrected privacy-filtered format, staged so one bad client could not take the rest down
+
+This follows the 2026-12-10 entry, which said the refresh of older recordings was held back for a server backup. It
+then ran on Peace's call, without the backup.
+
+### What shipped
+
+- **886 of 887 older recordings** re-saved with the corrected filtered HAR. That copy keeps request timings,
+  redirects and the add-on's extra stream data, and masks only private values. Afterwards the Library export
+  across all 21 clients showed 887 recordings current, 0 stale and 0 pending.
+- **Staged rollout:** a read-only preview first, then one small client (8 recordings, checked end to end through
+  both zip downloads), then everyone. The full run took about two hours with no outage.
+
+### Decisions worth recording
+
+- **Run without the backup, but in stages.** The lead developer was away. The tool keeps every old copy and can roll
+  back each recording, so the real risk was disk space. The one-client test limited the damage if anything went
+  wrong.
+- **Stopped retrying a recording that failed the same way three times.** The brand-reading model fails on it every
+  time. It keeps its old, working copy, and the fix is code work, not more runs.
+- **What "lossy HAR" meant was checked against the call transcript.** It means the privacy-filtered copy that
+  keeps everything the strategist needs, not a slimmer file.
+
+### Frictions and course corrections
+
+- Retrying one recording re-checks its whole client. Here that was 682 recordings and about 1.5 hours per retry,
+  not the "quick" retry first promised.
+- Old recordings were re-saved before the strategist checked the new format, the reverse of the order agreed on
+  the call. His check is still open.
+- A scripted edit emptied a shared instructions file, including another session's unsaved changes. It was
+  restored from the editor's automatic backup and checked against that session's own record before anything was
+  committed.
+
+### Why this matters for the portfolio
+
+- A data migration across hundreds of client recordings ran with a preview, a one-client canary and per-item
+  rollback, and every failure was explained rather than retried blindly.
+
+---
