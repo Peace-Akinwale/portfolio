@@ -7198,3 +7198,32 @@ With the lead developer away, Peace shipped the "trial starts only after the ban
 - Fixes were never claimed from passing tests alone: each was shown to fail on the code it replaces, which is the difference between a fix and a guess.
 
 ---
+
+## 2026-12-11, the weekly call brief became a script Peace reads out loud, after a call where bullets made him stumble
+
+On the Dec 9 TothBot call Peace read short bullets, stumbled, and Steve asked him to repeat a part. He rewrote his `/weekly-call-brief` command so it writes a first-person script for the call he is about to join, with one short story per piece of work. Written the day it was rebuilt; it has not been used on a real call yet.
+
+### What shipped
+
+- **The command now asks one question first:** "Is this for the TothBot call or the engineering call?" The TothBot brief holds TothBot work only; the engineering brief holds everything, Lens and internal tools included.
+- **The date range comes from Google Calendar** (the last "tothbot.ai" or "Engineering Weekly" event), falling back to the last saved brief, and the command says which date it used before it starts.
+- **Each piece of work is one paragraph:** what he set out to do and who raised it, the real cause, what he did, the bugs found on the way, and where it stands. Biggest first, then smaller items, "Needs a decision" and "Next week".
+- **A sample TothBot brief** for Dec 9 to 11 was built from his PRs, #tothbot, handoffs and Notion tasks, with every "live" claim checked against tags and deploy runs.
+
+### Decisions worth recording
+
+- **Credit comes from his work logs, not git authors.** Git on this machine commits as the client's account, and one CI PR shows the client as author although Peace's log records it as his.
+- **Work already reported on the last call is left out unless its state changed**, so the range starts at the call's start time, not the start of that day.
+
+### Frictions and course corrections
+
+- **The first sample named a bug without saying how it happens** ("a member could stay on Pro with nothing billing"). Peace said even he was confused. The command now requires each bug as a story: what the member did, what the app did wrong, what it cost, then the fix.
+- **He asked for the tests he ran to be listed**, even if he does not read them out, so he can answer "how do you know it works?". The sample now lists the 7 card tests he ran on the test site.
+- **Sources had been internal file paths only.** They are now clickable PR, issue and Slack links.
+- **Claude reported a call to-do as "not found" when it had been done**, recorded only in a Slack message. The command now searches Slack for each to-do before saying that.
+
+### Why this matters for the portfolio
+
+- How the work is presented to leadership got the same treatment as the work itself: find the cause of the failure (bullets with no why), rebuild the tool, then tighten it from the first real review.
+
+---
