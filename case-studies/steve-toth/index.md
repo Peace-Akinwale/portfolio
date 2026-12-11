@@ -7352,3 +7352,38 @@ agent" for agents. Notes already had it. Agents had no paywall wording at all, s
   product within a working day, with the limits of what was tested stated plainly.
 
 ---
+
+## 2026-12-11, the bug-hunt fixes shipped after card tests on staging, member refunds became automatic, and a renewal date that had been wrong for every paying annual member since launch was found and repaired
+
+Continues the 2026-12-10 entry, where a bug hunt left four fix PRs open. With the lead developer away, Peace had them tested on staging and shipped, then asked for member refunds to be automatic (the billing lead had said manual refunds were only meant for the small launch group). A staging test run for that work exposed a live display bug, which was fixed and repaired before the refund work went out.
+
+### What shipped
+
+- **v1.1.11 (#632):** the four fix PRs bundled into one release. Before merging:
+  - all 7 card tests passed on staging, run by Peace and a computer-use agent from a written script;
+  - an independent review of the four PRs together found no merge bug and two price-display gaps, both fixed;
+  - a read-only look at live Stripe showed the new trial cleanup had nothing to act on (all 119 trials older than a day were held).
+- **Automatic refunds (#634):** an account's first refund request inside the 14-day window now refunds in Stripe, keyed so a retry can never refund twice. Second refunds, disputed or partly refunded payments, and any Stripe error go to a person with the reason.
+- **Found in the same work:** the "your refund is on its way" email (E53) had never been sent since launch, though the member email promised it. It now goes out once per refund.
+- **Renewal date (#637):** after a payment, the billing page showed the payment date as the renewal. Since the Nov 10 billing code, 43 of 64 paying annual members showed a renewal date in the past. For all 37 that Stripe could read, the right date was exactly one year later; the other 6 were team test accounts. The code was fixed, and a one-time migration repaired the dates: after the deploy, 0 of 65 were wrong.
+- **v1.1.13 (#638):** shipped #634 and #637 together at 17:44 UTC, after both passed staging tests (first refund automatic, second refund to a person, returning member offered no trial, renewal shows the following year after paying today and after ending a trial early).
+
+### Decisions worth recording
+
+- **First refund automatic, repeats to a person.** Without a person in the loop, a member could pay, use the product, refund and repeat. A second refund on the same account now waits for a person, which costs an honest member nothing.
+- **A member who deletes their account and signs up again gets no second trial, recognised from the payment provider's own records rather than by keeping anything after deletion.** Keeping even a hashed email would have conflicted with the privacy terms ("everything is deleted immediately"). Peace chose not to change the terms, so the app asks Stripe, which keeps billing records anyway.
+- **Ship the refunds only after the renewal bug was fixed.** Peace stopped the release when the staging report showed the wrong year, so the two changes went out together, tested as one build.
+
+### Frictions and course corrections
+
+- **The bug hunt on the refund work caught a real gap before staging could:** Pay now payments would have gone to a person instead of being refunded. A second, independent review then found that a leftover Pay now mark could make a seat charge refundable, and that pending refunds were counted as done. All were fixed, each with a test shown to fail on the old code.
+- **The renewal bug was found by a computer-use agent following a staging script, not by the code review.** The existing test had been written from the same wrong idea of how the provider dates an invoice. The lesson went into the bug-hunt skill.
+- **The agent's two "fails" on the refund tests were its own blind spot.** The app's invoice list shows no status, so it could not see "Refunded". Reading the account's data showed both refunds had behaved exactly as intended.
+- **Peace corrected the release rule from the call transcript:** the lead developer had asked for testing on staging, a PR for the paper trail, and two sets of eyes, not formal GitHub reviews. The project notes were fixed.
+
+### Why this matters for the portfolio
+
+- Money-moving changes shipped on a Friday with a written staging script, an independent review, and read-only checks of live data before each merge. The one live bug found along the way was measured against the payment provider row by row before any data was changed.
+- A product rule was turned into code without changing the legal terms, by using records the business already has to keep.
+
+---
