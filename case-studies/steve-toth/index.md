@@ -7387,3 +7387,32 @@ Continues the 2026-12-10 entry, where a bug hunt left four fix PRs open. With th
 - A product rule was turned into code without changing the legal terms, by using records the business already has to keep.
 
 ---
+
+## 2026-12-11, the team's weekly audio moved off OpenAI's retiring voices to the founder's own cloned voice, four weeks before the shutoff
+
+OpenAI announced that its text-to-speech models (`tts-1`, `tts-1-hd`, `gpt-4o-mini-tts`) stop working on 2027-01-06. Radar's digest audio and the Saturday team email's week audio ran on one of them, and OpenAI's named replacement only works through its Realtime API. An earlier session built the switch and opened PR 5; this session checked it, ran a bug hunt, merged it on Peace's go-ahead, and proved the live output.
+
+### What shipped
+
+- **content-ops PR 5, merged as `0dbab5fe` and deployed on Railway `radar-web`:** digest and week audio read in Steve's Speechify clone, the same voice and account the note audio already used, behind one setting (`DIGEST_TTS=speechify`). A setup mistake (missing key, unknown value, or the OpenAI path after Jan 6) now fails with a message that names the fix.
+- **Bug-hunt fixes in the same PR (`863946a7`):** a redone digest recording now gets a new link, so a browser stops replaying the old file; the re-render script prints the voice it will use before spending anything; four comments and runbook rows that still described the OpenAI voice were corrected. Type check clean, 3,249 tests pass.
+- **Proved on live data:** one digest and the latest week (2026-12-05) were re-rendered with the production service's settings. Both are stored as Steve's clone. Against a 90-second recording of Steve, a voice-match score gave the new files 0.86 and 0.87, with a median pitch of 105 to 106 Hz (Steve: 109 Hz); the old OpenAI files scored 0.71 at about 150 Hz. The week audio went from 10.2 to 7.9 minutes.
+- **Cost checked first:** the last month of digest and week audio was about 11,000 characters a week, against a plan of 2,000,000 a month shared with note audio.
+
+### Decisions worth recording
+
+- **The founder's own voice, not a new provider or a stock voice.** OpenAI's replacement would have meant rewriting the audio path around a streaming API; the cloned voice was already paid for, tuned and trusted on the note audio. The script's third-person "Steve Toth's posts" wording was kept on purpose, at Peace's call.
+- **Merge before the Saturday run, then prove it the same evening.** The setting was already live on the server, so a merge meant the next team email would use the new voice unheard. Peace chose to merge at once, so both recordings were re-rendered and measured within the hour.
+
+### Frictions and course corrections
+
+- **The documented re-render step would have saved the wrong voice.** The script reads the laptop's settings file, which never got the new setting, so run as written it would have stored the old OpenAI voice as the team's live audio with no error. Found in the bug hunt by listing every entry point that writes production data and which settings each one reads; the fix was to run it under the production service's settings. The lesson went into the bug-hunt skill's config-drift pattern.
+- **Another session pushed to the same PR branch mid-review**, so the first push was refused. The two sets of changes were combined and the full suite rerun before pushing.
+- **The week script's 67-second model call dropped over the VPN on the laptop**, a known local issue. It was streamed for that one run with a small preload, leaving the product code unchanged.
+
+### Why this matters for the portfolio
+
+- A vendor shutdown was handled four weeks early, and "it works" was backed by measurement on the live files, not by the code compiling.
+- The riskiest step turned out to be an ops command in the runbook, not the code. Checking how each step gets its settings caught it before it reached the team.
+
+---
