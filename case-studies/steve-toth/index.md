@@ -7507,3 +7507,35 @@ From Nov 27 to Dec 5, TothBot's checkout saved trial cards without the bank conf
 - When a small feature exposed weak spots in shared infrastructure, the fix went to the shared layer, with a test for each failure that proves it fails first.
 
 ---
+
+## 2026-12-11 to 2026-12-14, a member whose card fails now gets seven days, a warning and a clean cut-off with no money taken after the end, and it went live only after the billing rules were written down and tested against every order Stripe can send its messages in
+
+TothBot's members pay yearly after a free trial. When a charge failed, nothing reliable happened next: no clear deadline, no final warning, and a cancelled plan could still be paid through an old invoice link. This work (issue #571, PR #635) built the full failed-payment flow, took it through seven rounds of a second model's review, three staging runs on Stripe's test system, and released it as v1.1.14 together with the card-confirm email.
+
+### What shipped
+
+- **v1.1.14, live 2026-12-14** (tag on main `e97004d7`): #635 merged 18:42 UTC and deployed 18:49; #640 (the card-confirm email) merged 19:43 and deployed 19:47 after this session brought it up to date with #635 and retested it.
+- **The member's side:** 7 days of access after a failed charge, a final warning on day 6, a banner that says "Update your card by" with the date, and on day 7 the plan's unpaid bills are voided before the plan is cancelled, so no old link can take money; then one "moved to Free" email. A payment or a new card during the 7 days restores the plan at once. The Terms gained a line that a recovered charge keeps the paid year starting at the trial's end (the owner's decision); checked live on both domains.
+- **Seven written money rules** (never Pro without a paid plan, never cut off a payer, an ended plan stays ended, no money after the end, act only on the plan you were asked about, one writer at a time, emails true when sent), one shared check every Stripe message goes through, and every plan the app ends recorded before any Stripe call.
+- **Tests:** a test per review finding, and 1,200 delivery orders of Stripe's messages replayed with each message's real creation time, checking what the member can actually use after every single message. The full API suite with the race checker passes (about 25 minutes for the main package).
+- **Staging, with real Stripe test traffic:** nine test members (A to I) across three builds; the cut-off, paying during grace and cancelling during grace all passed on the final code.
+
+### Decisions worth recording
+
+- **Tested Stripe instead of trusting its documentation.** The docs say voiding an invoice does not change a subscription's status. In test mode it does: voiding a past-due plan's bill sends an "active" message with nothing paid. That one fact became a rule the code is built around, and staging showed the member stays on Free through it three times.
+- **Stopped patching one finding at a time.** After the third review round found the same kind of hole in a sibling message type, the work restarted from rules: write the money rules, route every path through one check, test every message type in every order, audit every writer, then review.
+- **Agreed a stop rule with the owner.** "No worse than live": a finding that also exists in the live code is filed on its own and does not block, so a review of the whole billing system can end. The owner then also asked for the older bugs to be fixed, and they were, by the second model, with Claude reviewing its code.
+- **Cut a 1 hour 45 minute staging run to about 25 minutes without skipping a check.** Charges are forced through Stripe's test system instead of waiting Stripe's hour, the staging-only build uses a 5-minute grace period, and account setup runs in parallel with the test suite.
+
+### Frictions and course corrections
+
+- **"Fixed" was said too early, more than once.** The review rounds found 9, then 4, then 11, then 20 problems; three of the 9, one of the 4 and 10 of the 20 were older bugs already live. The owner asked plainly why: each fix covered the message type a review named, the builder's own tests checked only what the builder thought of, and the same model was writing and checking.
+- **A read of the test key failed, and a live key was printed by mistake.** A note after the test key made Stripe reject it; when checking which keys were test keys, a filter that matched only one prefix printed a live restricted key into the session log (never sent anywhere; the owner was told to roll it).
+- **Database version order bit twice.** Staging and a local test database had run the next PR's migration first, so they skipped this one's tables; staging-only migrations and a fresh test database fixed it, and the live database ran them in the right order.
+
+### Why this matters for the portfolio
+
+- Money code is shipped against written rules and tested against the outside system's real behaviour, not its documentation.
+- When review keeps finding the next layer, the answer is structural, and the stop condition is agreed with the owner before the work runs on forever.
+
+---
