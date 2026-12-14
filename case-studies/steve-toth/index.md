@@ -7477,3 +7477,33 @@ Lens records how AI search engines answer (ChatGPT, Google AI Mode and others) f
 - The product claims nothing it cannot back: every label and export line comes from one source of truth about what the model actually read.
 
 ---
+
+## 2026-12-11 to 2026-12-14, 53 trial members with an unconfirmed card were emailed before their first charge, and the follow-up automatic email went through two outside reviews and a bug hunt that rebuilt the whole email queue
+
+From Nov 27 to Dec 5, TothBot's checkout saved trial cards without the bank confirming them, so the charge at the end of the trial could fail. The in-app "Confirm your card" pop-up only reached members who logged in. The billing lead asked on Dec 11 for an email to the affected members that same day (the first charge was hours away), plus an automatic version for future trials.
+
+### What shipped
+
+- **One-time send, Dec 11 at 12:18 PM ET:** 53 members, 55 emails, all delivered per Postmark. Each member was re-checked in Stripe seconds before their email, so anyone who had just confirmed would be skipped; all 53 were still unconfirmed. Stripe's own count (54, the 53 plus one member the billing lead handled by hand) matched the list, which corrected an earlier guess of about 63. A send log guarantees no member got it twice.
+- **Automatic send, notebookagency/stevetoth.ai#640, merged and live 2026-12-14 (`e97004d7`):** a new trial gets the email 24 hours after it starts, only if Stripe still shows the card unconfirmed, using the same test as the in-app pop-up. Trials older than a day are never queued, so the 53 get no second copy.
+- **The member-email queue was rebuilt for every email, not just this one:** it runs hourly instead of daily, sends each email once even if two runs overlap, re-reads the member right before sending, checks the card in Stripe last, moves temporary failures an hour back instead of blocking the queue, and caps each email's outside calls at 30 seconds.
+- **13 tests** for the email in `trial_card_confirm_test.go`; every review fix has a test shown to fail on the code before the fix.
+
+### Decisions worth recording
+
+- **Send to both addresses when the login and billing emails differ.** Two members log in with a different email than the payment provider holds; both addresses got the email, since the message asks them to log in.
+- **Sent the urgent email from a one-off script, shipped the automatic part through the normal release path.** The deadline (a charge within hours) did not fit staging plus review, so the script re-used the app's own template and checks, and the queue change waited for review.
+- **Fixed the shared queue instead of special-casing the new email.** Two of the review findings (a double send when two runs overlap, and a few failing emails blocking everything behind them) were older problems affecting every member email; the fix covers all of them.
+
+### Frictions and course corrections
+
+- **The staging test could not prove delivery:** the staging site sends no email at all (noted two days earlier), and the test prompt still asked for an inbox check, which cost a test round. The send path was then proven on a local copy instead (queued at 24 hours, the pop-up shown, sent once, dropped after the card was confirmed).
+- **Review kept finding timing gaps in the queue.** A second model (Codex) found 3 issues, then 3 narrower ones in the fixes (a payment saving mid-send, a card confirmed while the email was being prepared, a rescheduled email going out early). A bug hunt on the last fix found that holding a member's account while waiting on the payment provider could stall that member for minutes, because the provider's client waits 80 seconds per call.
+- **The final version merged without a third outside review**, swapped for the bug hunt because the operator was away from the laptop; a rule added the same day now requires a fresh outside review of the final version before merging.
+
+### Why this matters for the portfolio
+
+- Urgent customer communication was sent the same day without skipping the safety checks: each recipient was verified live, the count was posted before anyone asked, and a log prevents duplicates.
+- When a small feature exposed weak spots in shared infrastructure, the fix went to the shared layer, with a test for each failure that proves it fails first.
+
+---
