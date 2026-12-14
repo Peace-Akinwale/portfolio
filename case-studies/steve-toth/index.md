@@ -7445,3 +7445,35 @@ The billing lead asked two things about TothBot's annual plan, whose price rises
 - The fix was sized to the evidence: one member was wrong, so one row was repaired with sign-off, and a small guard was added so the same gap cannot show a wrong price again.
 
 ---
+
+## 2026-12-14, an AI chat over 893 recorded search sessions went through four rounds of a second model's review, and the fix that ended the "every round finds more" cycle was writing the rules down and proving each test fails on the old code
+
+Lens records how AI search engines answer (ChatGPT, Google AI Mode and others) for client work. The engineering lead asked for a chat on the team's self-hosted DeepSeek model that strategists could use to ask about those recordings and export the conversation. This session built it out to one central page, tested it on a read-only copy of the real data, and took it through review until it was ready for the lead's sign-off. Not merged: a merge deploys live, and it has not yet answered a real DeepSeek question.
+
+### What shipped
+
+- **notebookagency/Lens#31 at `bbd3c2e`, marked ready for the lead's review:** one Chat page where a strategist tags sessions by a short ID (`@S-1042`), attaches `.md`/`.json` notes, uploads a HAR that becomes a new session, and exports the whole conversation as Markdown or CSV. A new migration gives all sessions a number.
+- **Reads every session in full, or says so.** Sessions too big for one call are read in rounds (one model call per round), then answered from every round's notes plus counts Lens computes itself. On the 30 biggest real sessions at the default size: 26 rounds, every turn read. Before rounds, 11 of 891 real sessions lost their whole turn list when they did not fit; after turns-first ordering, 3 lost their last 1 to 4 turns; with rounds, none.
+- **Long chats are summarized, not dropped**, and one setting (`CHAT_CONTEXT_TOKENS`) sizes everything once the lead confirms the model's real context size.
+- **Tested on a local copy of all 893 real sessions across 21 clients** (891 with data), copied read-only through the signed-in browser. Final state: the full Go suite, all 23 web check files (112 chat checks) and the stand-alone web build pass.
+- **A side fix, Lens#32:** a second browser tab refreshing its sign-in at the same moment no longer signs the user out (found during the bug hunt, built in its own session).
+
+### Decisions worth recording
+
+- **Read in rounds instead of cutting sessions to summaries.** More model calls, but a strategist's answer never quietly rests on a digest; the labels under each answer say exactly what was read whole, cut, or not read.
+- **Write the rules down, then review against them.** After two review rounds each found new problems in the fixes, the work stopped being patch-by-patch: 27 rules covering limits, sizes, summaries, labels, exports and errors, each paired with a test, and every path checked against them before the next review.
+- **Held the push when the fixes changed contracts.** The last batch added a field to the chat request, put migrations under a database lock, and made services refuse to start without the new column, so it went through one more check before the lead saw it.
+
+### Frictions and course corrections
+
+- **Review kept finding more.** A second model (Codex) found 3, then 4, then 3, then 13 issues across four rounds, plus two hardening passes found 8 more. Among them: answer labels vanishing in the text animation, recorded labels skipping personal-data redaction, a New chat able to read the last chat's files, and a migration race between two services that predated this work.
+- **Three regression tests passed on the broken code.** Each reviewer case was rebuilt slightly off (43 messages instead of 41; test sessions too big to share a round; message sizes that moved the cut point), so the test never reached the bug. Running every test at the pre-fix commit caught all three; the lesson went into the bug-hunt skill's verification rules.
+- **The laptop's disk filled mid-run** and failed the test database; the throwaway build copies made for the stand-alone build check were the cause and were deleted.
+- **Claimed the lead's GitHub username was unknown** when the project memory already held it; the memory index now shows it.
+
+### Why this matters for the portfolio
+
+- When review keeps finding the next layer, the fix is structural: name the rules, prove each test catches its bug on the old code, and only then ask for another review.
+- The product claims nothing it cannot back: every label and export line comes from one source of truth about what the model actually read.
+
+---
