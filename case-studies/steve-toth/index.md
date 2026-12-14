@@ -7568,3 +7568,33 @@ After the billing work earlier the same day took seven rounds of outside review,
 - The process lessons from one painful release were turned into a repeatable command the same day.
 
 ---
+
+## 2026-12-14, the two easiest ways to take TothBot's free trial twice were closed, and a deploy that took the test server down was traced to a database update the test server had silently skipped
+
+A team member found on 2026-12-11 that anyone could sign up with an address they did not own and that `name+1@gmail.com` and `n.a.m.e@gmail.com` counted as new people, so one person could take the 14-day free trial again and again. The owner approved fixing it. Two pull requests closed the gaps and went live one after the other on 2026-12-14, after two earlier billing releases.
+
+### What shipped
+
+- **One free trial per inbox (#645, live 20:54 UTC).** A database function reads an address the way the mail provider does: case, `+tags` and Gmail dots are ignored, and googlemail counts as gmail. A second account on an inbox that already had a trial is told "Trial already used." and can still pay or stay on the free plan. On live, 152 earlier trials were carried over so they count.
+- **Email check before the trial (#646, live 21:36 UTC).** A password sign-up must click a link before its trial can start; the free plan and paying today never wait. The welcome email now goes out after the click, so a new member no longer gets two "you're in" emails at once. Google sign-ups and all 701 existing accounts count as confirmed, so nobody current was affected.
+- **A webhook fix (#644)** for Stripe "plan ended" messages about accounts already deleted, which had been failing and retrying.
+- Every path that can start a trial checks both rules, not just the checkout: three later routes (bank approval, card confirmed, the daily clean-up) were found and covered by tests that failed on the old code.
+
+### Decisions worth recording
+
+- **Gate the trial, not the account.** The trial is what was being abused, so only it waits for the email. Blocking the whole app until the email is confirmed was kept for later on the owner's call; it is a larger change (estimated 1.5 to 2 days) touching every one of 152 API routes.
+- **Old accounts count as confirmed.** Making 421 existing password members confirm would have risked locking out paying customers for no gain.
+- **Ship one at a time, in database order.** The migration runner skips any update numbered below one it already ran, so the four billing changes that day were merged strictly in number order, each after its own checks.
+
+### Frictions and course corrections
+
+- **The first test-server deploy took its API down.** With no access to the server logs, a throwaway branch made the deploy job print the API's start-up errors: the test server had never received an older "monitoring" schema, because its runner had skipped that update. Live had it. The update now skips that view where the schema is missing, with a test that hides the schema; the fix was also run on a copy of live data before merging.
+- **A second model's review found 9 more problems in round two** (5 and 4), all fixed with tests first before anything merged.
+- **The test server cannot send email,** so the confirm link and the welcome email were proven in tests and on a local build, and the first real send was on live.
+
+### Why this matters for the portfolio
+
+- Abuse fixes were scoped to what was actually abused, with existing paying customers protected by design.
+- When a deploy failed somewhere the logs could not be read, the cause was found from evidence rather than guessed, fixed with a test, and checked on real data before reaching customers.
+
+---
