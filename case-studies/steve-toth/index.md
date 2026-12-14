@@ -7539,3 +7539,32 @@ TothBot's members pay yearly after a free trial. When a charge failed, nothing r
 - When review keeps finding the next layer, the answer is structural, and the stop condition is agreed with the owner before the work runs on forever.
 
 ---
+
+## 2026-12-14, a second AI model became a standard step for billing and access changes, run from the laptop with guardrails against reviewing the wrong code
+
+After the billing work earlier the same day took seven rounds of outside review, Peace wrote a spec for how every change touching money, trials, refunds, sign-in or member email should be reviewed by a model that did not write it. This session installed nothing itself (Peace installed and signed in to the Codex command-line tool on his own account), then built the reviewer as a reusable command and tested it end to end on an already-live change.
+
+### What shipped
+
+- **A `/codex-review` command** (three files, about 400 lines: instructions, a fill-in review prompt, and a shell script with prepare, run, check and cleanup steps). It reviews a pull request's exact pushed commit in its own copy of the code, with its own throwaway test database, and refuses to start without a written rules file for the data being changed.
+- **A standing rule in Peace's global instructions:** for money and access work, write the rules first, write a failing test for every bug before fixing it, and get a fresh outside review of the whole change at its final commit before asking to merge.
+- **First real run** on a live Notion short-link fix: about 3 minutes, all of its tests passed inside the review copy, two low-severity findings on malformed links and one older one. Peace chose to leave them.
+
+### Decisions worth recording
+
+- **A review must prove which code it read.** The report's first line has to name the exact commit, and the script marks it stale if the pull request moved since; an old review of newer code is worse than none.
+- **The reviewer is read-only on everything that matters.** It never commits, pushes, comments, opens secrets or touches Stripe, staging or live data; it stops after three rounds and hands the call back to Peace.
+- **Declined: letting the second model write the fixes after two rounds.** Possible, and offered as a fallback with tests first and a final check by a different model, but Peace said no need.
+
+### Frictions and course corrections
+
+- **On a merged pull request the script compared the change with itself**, so the diff picked up nine unrelated files and wrongly flagged it as money code. Fixed by comparing against the merge commit's first parent; the diff dropped to the real five files.
+- **The reviewer's safety sandbox blocked a normal `git fetch`.** The prompt now uses a fetch that writes no extra file.
+- **The laptop's disk filled during the reviewer's install step.** It cleared its own caches; cleanup after every round is now a required step, and the 1.1 GB review copy was deleted.
+
+### Why this matters for the portfolio
+
+- An outside review only helps if it is pinned to the exact code being shipped and cannot change anything; both are enforced by the tool, not by memory.
+- The process lessons from one painful release were turned into a repeatable command the same day.
+
+---
