@@ -7628,3 +7628,35 @@ A team member filed it after a member asked what a charge was for: when a 14-day
 - Reviews by a second model and a bug hunt each found real problems, including one in my own fix, and every one was closed with a test that failed first.
 
 ---
+
+---
+
+## 2026-12-15, every TothBot note now ends with three related notes picked by meaning, leaning Premium, so free readers meet the paid notes at the moment they finish one
+
+The owner asked on 2026-12-15 for related notes after each note, especially Premium ones, to move more free members to a trial. The note page already had a hidden "related notes" box, but it had never shown once: it matched notes on tags, and none of the 354 live notes has a tag. Planned on a call the same morning, built, reviewed and live the same day (PR #653, live 17:35 UTC).
+
+### What shipped
+
+- **Three suggestions after every note,** wherever a note is read: its page, the Notebooks side panel, the chat panel and cited notes. Unread notes first; a note read in the last 30 days never shows; one read longer ago comes back only if it is one of the 3 closest, labelled "You read this".
+- **A lean toward Premium with a cap.** One pick is the closest Premium note when one is close; at most 2 of 3 cards are locked, so a free reader always has something to open. A locked card opens the trial offer with a line saying how many free notes are left and when more come.
+- **Picked by meaning at no new cost.** The chatbot already stores the meaning of every note as numbers (embeddings). An hourly job averages them per note and keeps each note's 20 closest: 7,080 rows covering all 354 notes on the live database, built in about a second. A note without them falls back to shared categories.
+- **A reading history per member,** recorded only when the note's text was actually shown, plus a history kept in the browser for readers on shared links that moves into their account when they sign in.
+
+### Decisions worth recording
+
+- **Meaning over tags or categories.** Tags were empty and categories too broad (103 notes share one). On a sample, matching by meaning put tone-of-voice notes next to a "humanize AI content" note; matching by category put a Wikipedia topic-cluster note there.
+- **Only a read the member could see counts.** A locked Premium view is not a read, so a note someone is being invited to buy never drops out of their suggestions.
+- **Use the existing data, not a new AI step.** Reusing the chatbot's stored embeddings meant no new API calls and no new vendor; the dependency on another team member's tables was written up for him to approve.
+
+### Frictions and course corrections
+
+- **A second model's review found 20 problems over two rounds,** including the one that mattered most: the first fill of the suggestions list ran inside the database update, so a slow fill could have rolled the whole update back on deploy. It also found the Notebooks side panel, the most common way to open a note, had no suggestions at all. Every fix got a test that failed first.
+- **A bug hunt found one more:** the hourly job could start before the database update had run and then wait a full hour, so the first hour after the deploy would have used the weaker category fallback. It now retries in two minutes.
+- **The test server's deploy machine was offline,** and a parallel session's deploy was queued in an order that would have skipped this feature's database update on the test server. The owner approved cancelling it; the two sessions then shared one test build and both passed.
+
+### Why this matters for the portfolio
+
+- A sales ask became a shipped, measured feature in one day without cutting the review steps: plan first, two outside reviews, a bug hunt, then checks on the live database.
+- The ranking rules were written down before any code (what must always be true, and every path that can break it), and the reviews were measured against them.
+
+---
