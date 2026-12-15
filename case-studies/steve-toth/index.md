@@ -7660,3 +7660,39 @@ The owner asked on 2026-12-15 for related notes after each note, especially Prem
 - The ranking rules were written down before any code (what must always be true, and every path that can break it), and the reviews were measured against them.
 
 ---
+
+## 2026-12-15, Steve's LinkedIn posts now go to X the same day with real @tags, and YouTube was found to be impossible by API for text and images, so Radar prepares a paste-ready copy instead
+
+On 2026-12-12 the owner asked for every LinkedIn post to also go out on X and YouTube without reposting by hand, and for LinkedIn tags to become real X tags. It was briefed, built, bug-hunted and deployed on 2026-12-15. It is live with a manual approval step; no real post to X has been sent yet.
+
+### What shipped
+
+- **A review page in Radar** (`/crossposts`): one row per post, a side panel on desktop with the X post shown as it will look on X, a full page with the LinkedIn original beside it, and a Send to X button that posts through Buffer after one confirm. On a phone a row opens its own page.
+- **Exact tagging, no guessing.** LinkedIn tags carry the person's member id, so a handle table is keyed on that id. 263 people and companies were loaded, 201 with a confirmed X handle and a proof link each. On the owner's 172 stored posts, 97 of 130 tags in his own posts turn into working @handles and the rest stay plain names. A tag whose position does not match its name holds the post instead of guessing.
+- **Four profile checks a day** (10 AM, 1, 5, 9 PM New York), from his posting times: of 156 of his own posts, the median is 9:00 AM and 152 are before 9 PM. Apify cost is under $2 a month by its price list. Before this his posts waited up to a day for the morning crawl.
+- **Video saving.** LinkedIn serves video as streaming pieces; Radar joins the H.264 version into a normal MP4 (a real 97-second post came out as a 3.5 MB 720p file), also run with ffmpeg 4.4.2 from Ubuntu 22.04, the server's base image.
+- **Safety:** each post is queued once (database unique key, two runs at once made no duplicates), a send claims the post before calling Buffer and never retries, and only one file may reach Buffer (a test enforces it). Automatic sending is built but off, for after his first approval week.
+- 3,357 tests pass; migrations 098 to 100; the live page was opened and clicked through after deploy.
+
+### Decisions worth recording
+
+- **YouTube text and image posts are not automated.** Google's posts API is a closed pilot until 2027, publishes at once and cannot schedule, and Buffer only sends videos to YouTube. I read both vendors' docs rather than assuming; the owner's brief had guessed this was likely, and the answer went to him with the reasons. Radar prepares a paste-ready YouTube copy; saved videos can go by API once a Buffer slot allows it.
+- **Approval first.** Nothing posts without a click, matching the rule set after an unreviewed LinkedIn auto-post in June. The owner will approve each X post for a week, then switch on automation.
+- **Buffer allows two channels.** The plan could not hold X and YouTube and both LinkedIn channels, so the Notebook Agency LinkedIn page was locked to make room for X, after the owner agreed.
+- **No "skip the comment read" shortcut.** I proposed waiting 30 minutes before reading his first comment; the owner refused skipping, so the comment is re-read on each check until it appears (6 hours). This also exposed an older gap: a post read before he commented was stamped done with no comment, so it was never read.
+- **Second-model review skipped by the owner's call** because a bug hunt had run; the hunt is on file.
+
+### Frictions and course corrections
+
+- **The bug hunt found a double-post risk:** the Buffer call and the "sent" database write shared one error handler, so a database error after Buffer accepted a post would mark it failed, and a resend would post twice. Fixed with a test that fails on the old code. It also found that automatic sending ran on the crawler, which has no Buffer settings, so it would have failed every copy; it moved to the web service. Two smaller handle and date bugs were fixed the same way.
+- **Railway refused five server uploads** ("Failed to snapshot repository") even from clean copies, with nothing on its status page; the deploy went out through the normal git push instead.
+- **A first design was rejected** (every post open at once, one after another). The owner asked for a list with a side panel in Notion's style and a phone version that is easy to use; I mocked two layouts first, as his design rule requires, then built the chosen one. The panel toolbar was rebuilt a second time to copy Notion's icon style exactly.
+- **My own slips:** I read the owner's "I think yes" about crawling as covering only that question and left Buffer unswapped until he said so; and a demo placeholder link (`example.com`) looked like a real result to him until I explained it.
+
+### Why this matters for the portfolio
+
+- A vague two-line ask became a shipped, checked system in one day, and the vendor-limit question was answered from primary docs, not from memory.
+- The tagging rule (exact id, never fuzzy) was held all the way through, with a proof link stored beside every handle.
+- The review caught a way to post twice to a real account before anything was sent.
+
+---
