@@ -7598,3 +7598,33 @@ A team member found on 2026-12-11 that anyone could sign up with an address they
 - When a deploy failed somewhere the logs could not be read, the cause was found from evidence rather than guessed, fixed with a test, and checked on real data before reaching customers.
 
 ---
+## 2026-12-15, members whose free trial turned into a paid year were getting a "renewal" receipt; they now get a receipt that says the trial ended, and every charge sends exactly one
+
+A team member filed it after a member asked what a charge was for: when a 14-day trial ended and the card was charged, the receipt did not mention the trial. She asked for a new email (E60) and copy changes to four live emails. Both went live together on 2026-12-15 (PR #652), with the site's agent count updated the same day.
+
+### What shipped
+
+- **E60 for the trial-end charge.** Live Stripe data (61 paid invoices, Dec 5 to 15, read-only) showed all 15 trial-end charges and all 6 "Pay now" charges had been sent the yearly *renewal* receipt, not the purchase receipt the team assumed. Stripe labels a trial ending and a yearly renewal the same way; only the date tells them apart. The app now picks E60 when the paid period starts at the member's stored trial end (all 15 real cases matched to the second), and the purchase receipt for Pay now.
+- **One receipt per charge.** Two copies of the same Stripe message arriving at once used to send two receipts. Every payment letter now takes one "sent" record per invoice, the same mechanism the failed-payment email already used.
+- **New copy for four live emails,** taken from the team's sheet, with two lines changed to match how the app really works (credits reset each month on the signup date, not every 30 days; only standard notes are free for their first week). The owner approved both changes and the team member was told.
+- **The site says 41 custom agents** in 26 places on 10 pages, and the home page slider lists the 13 agents added after launch.
+- Tested end to end on the test server with Stripe test cards: a trial ending sent E60, Pay now sent the purchase receipt, a failing card sent the failure email and then the "plan active again" email once the card was fixed, each exactly once.
+
+### Decisions worth recording
+
+- **Check the real data before building on the issue's description.** The issue said trial-end members got the purchase receipt; Stripe's records showed they got the renewal one. The fix and the reply to the team member were built on what the records said.
+- **A "good news" email must answer a "bad news" email the member actually got.** The "plan active again" email now goes out only when the member was sent the failure email for that invoice and the payment really restored their plan.
+- **Fix the two older bugs in the same release.** A second model's review found both were already true on live; the owner chose to fix them now rather than file issues.
+
+### Frictions and course corrections
+
+- **My first fix for late failure messages was wrong.** It used Stripe's retry count to send "plan active again". A bug hunt showed that late failure messages are dropped, so those members were never told anything failed. It was replaced before release, and an existing test caught a first draft of the replacement that would have sent the email for a seat charge while the yearly charge was still unpaid.
+- **Two pull requests from parallel sessions both added database updates** numbered close together; whichever merged second would have been skipped. Caught before either merged, renumbered, and merged in order.
+- **The test server's job runner went offline** for about an hour, so testing waited; two sessions then shared one test build instead of taking turns.
+
+### Why this matters for the portfolio
+
+- The fix was driven by production evidence, not by the ticket's assumption, and the person who filed it got a corrected picture.
+- Reviews by a second model and a bug hunt each found real problems, including one in my own fix, and every one was closed with a test that failed first.
+
+---
