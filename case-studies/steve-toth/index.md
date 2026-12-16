@@ -7696,3 +7696,32 @@ On 2026-12-12 the owner asked for every LinkedIn post to also go out on X and Yo
 - The review caught a way to post twice to a real account before anything was sent.
 
 ---
+
+## 2026-12-16, a "Check for new posts" button that never checked LinkedIn was found the morning it mattered, and now does; alerts and new check times shipped with it
+
+The morning after launch, Steve posted and Radar's button answered "No new posts" while his post was visibly on LinkedIn. This is a follow-up to the 2026-12-15 cross-posts entry.
+
+### What shipped
+
+- **The button now reads LinkedIn.** It stamps a request in the database (migration 101); the crawler, which looks every minute, runs the check. Tested on the live site: the crawler logged the requested check about a minute after the click. Limited to one press per 10 minutes because each check spends scraper credit.
+- **New check times** at the owner's request: 9:10 AM, 2 PM and 7 PM New York (were 10 AM, 1, 5 and 9 PM), confirmed in the crawler's startup log.
+- **Alerts in the app** (bell entry plus phone push) when new posts are queued and when a copy goes out on X. A real queued-alert was sent for the day's post; the push reached 2 devices. The "posted on X" alert has not fired live yet (nothing has been sent).
+- 3,363 tests passed at the push gate; the post was caught by a manual run of the same check at 8:15 AM New York.
+
+### Decisions worth recording
+
+- **Rebuild the button rather than relabel it.** The honest cheap fix was to rename it "Add saved posts". The owner wanted the button to do what its old label promised, so it now triggers the scrape; a cooldown protects the scraper budget.
+- **Scraping stays off the web server.** The web side only records a request; heavy work stays on the crawler, as the design already required.
+
+### Frictions and course corrections
+
+- **My own mislabel.** The button's text said it looked for new LinkedIn posts; the code only queued posts Radar already held. I had written that distinction into the design and not into the label, and I answered "No new posts" with more confidence than the facts supported until I read the route.
+- **A tagging gap in the live post:** Steve typed "@Edward Sturm" twice and LinkedIn tagged only one. The first fix handled the typed name; the owner then set the rule that every mention of a tagged person is tagged. That second rule is built and tested but not pushed, and one before-and-after run over stored posts returned zero changes, which does not square with a test I had to update, so it is unverified.
+- **Hand-typed handles:** the owner pasted a full x.com link into an edit box and got a broken tag; the X copy was corrected by hand in the database. A guard for that is not built.
+
+### Why this matters for the portfolio
+
+- A label is a promise. The bug was found by the person using it on the first real day, and the fix made the code match the promise instead of weakening the promise.
+- Stating what is unverified (the zero-difference comparison, the unfired X-sent alert) in the record, not only in chat.
+
+---
