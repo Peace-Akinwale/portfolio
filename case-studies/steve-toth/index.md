@@ -7725,3 +7725,34 @@ The morning after launch, Steve posted and Radar's button answered "No new posts
 - Stating what is unverified (the zero-difference comparison, the unfired X-sent alert) in the record, not only in chat.
 
 ---
+
+## 2026-12-17, TothBot readers can now step back through related notes, and a second-model review stopped a receipt that would have named the wrong card
+
+Steve sent a Loom: after clicking a "You may also like" note there was no way back to the note he was reading, and in chat the click threw him out of the conversation. The same day, an issue from the marketing lead asked for the final copy of the "your payment went through" email (E12).
+
+### What shipped
+
+- **Back in the note panel**, three PRs (notebookagency/stevetoth.ai #660, #661, #662), merged and tested on the live app in a real chat and in Notebooks: a related note opens in the same panel, a Back button returns to the note before, the browser's Back (Cmd+Left) does the same, closing still closes, and Expand is undone first. The UI suite stood at 2,737 passing tests at #662.
+- **E12 receipt copy and an older template gap (E57)**, PR #663: the new copy, a database migration that rewrites only those two rows, and tests that fail without each change. The full API suite and both email checks passed locally; the merge was set to fire on green CI.
+- **A notes setting in Radar** so Steve's staging Notion database is accepted, checked against the live service's own settings before reporting it done.
+- **An interactive mockup** of two trial nudges for Steve, plus a build plan with every surface they touch.
+
+### Decisions worth recording
+
+- **Back is browser history, not a private stack.** Each related note and each Expand pushes a history entry, so the on-screen Back, Cmd+Left, the mouse back button and a swipe all do the same thing. The rejected option, a Back button alone, would have left Steve's keyboard shortcut closing the drawer.
+- **New copy keys instead of editing a shared one.** The build plan for the trial nudges found that the note paywall's button text is also the agent page's button. Editing it in place would have changed agents silently.
+- **Our wording for one rare case, approved by Peace:** a member who cancelled before a failed payment recovered gets "Your plan stays active until {date}" instead of a promised renewal.
+
+### Frictions and course corrections
+
+- **Codex caught two money-statement bugs I had introduced.** The new E12 named a card, but its sender skipped the invoice's charge lookup and used the saved card, which may not have paid. Round two found the same fallback when the lookup fails, plus a renewal promise sent after a cancellation. Each was fixed test-first.
+- **A migration number collision** with a colleague's open PR, found by the review, settled by merge order.
+- **Live testing found a gap unit tests missed:** in chat, sourced notes open as a different view whose cards still left the chat. Fixed in a follow-up PR the same hour.
+- Two review rounds and staging were skipped on the owner's call to unblock a colleague; recorded as skipped, not as passed.
+
+### Why this matters for the portfolio
+
+- A receipt is a financial statement. The review rule (a different model reviews money and email code, findings fixed test-first) caught a wrong-card email before any member got one.
+- Testing on the real account, in the real chat, found the bug the tests could not.
+
+---
