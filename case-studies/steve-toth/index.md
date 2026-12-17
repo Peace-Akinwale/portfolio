@@ -7756,3 +7756,36 @@ Steve sent a Loom: after clicking a "You may also like" note there was no way ba
 - Testing on the real account, in the real chat, found the bug the tests could not.
 
 ---
+
+## 2026-12-17, TothBot's "doors closed" lockdown planned as one server switch that only refuses new subscriptions, and its waitlist went live after the copy was thrown out once
+
+Steve asked overnight that from Monday 2026-12-21 TothBot take Free sign-ups only: no new free trials or paid plans. On the team call the developers agreed the server should be the gate and Stripe left alone. Two pieces came out of the day: a waitlist people join instead, and a plan the three decision-makers answer on GitHub.
+
+### What shipped
+
+- **A live waitlist form** in Steve's Kit account (https://ainotebook.kit.com/91c7c941d6), built from the marketing lead's Loom: name and email, double opt-in from hello@tothbot.ai, a confirm email that greets the person by first name with a fallback, and a message for people already on the list. One real test sign-up walked every step (thank-you message, the email arriving as "Howdy Peace!", the confirm link, the returning-visitor message).
+- **The lockdown plan as GitHub issue notebookagency/stevetoth.ai#667**, assigned to the lead developer, the marketing lead and Steve: 25 situations each with what happens and who decided, 10 recorded decisions, every server route that can start, finish or change a subscription checked against the live code, the build and tests, the exact switch-on steps and a calendar. Rewritten in plain English the same evening on the owner's ask, with the developer detail moved to its own section.
+- **A rules file** for the change written before any code, as the project requires for money and access work.
+
+### Decisions worth recording
+
+- **Refuse creating, never finishing.** The switch refuses only a request that would create a new Stripe subscription. Anyone who started before the switch can finish, and existing members keep renewals, card updates, refunds and cancelling untouched. Rejected: blocking "trials", because the "skip the trial" flag comes from the browser and a direct call could have bought a plan around the check.
+- **The app reads the switch from the server.** That removed the developer's worry that the front end and back end live in separate containers and could disagree.
+- **The switch is a date and time, not on/off.** The owner decided people whose card was declined before the pause may try again; the code needs a "before" to compare with. It also lets the switch be set on Friday to start Monday, inside a "no weekend deploys" rule.
+- **The owner's calls, recorded with names:** members whose plan ended wait like everyone else, no extra seats while paused, and someone who reached the card step before the pause gets 7 days to come back.
+
+### Frictions and course corrections
+
+- **The first waitlist copy was rejected** as template-sounding: a repeated "doors" metaphor, "Save my spot", "Talk soon", and promises nobody had made. The rewrite was modeled on Steve's own list emails ("Howdy!", "Thanks! - Steve Toth") and fixed a factual error the owner's suggested headline carried: Free sign-ups stayed open, so "closed to new members" was untrue.
+- **A second review of the plan, before posting, caught three things that would have reached the team wrong:**
+  - Hiding the trial from the app would have switched it to a pay-today checkout.
+  - A card refused at the first step leaves no subscription in Stripe, so "a subscription from before the switch" would have missed the most common decline. The marker became the Stripe customer's creation time.
+  - The first switch-on command would have dropped the live server's settings.
+- **Kit's share link kept showing the old template** for about three minutes after publishing, and the owner's own browser kept it until a hard reload. Found by reading the live page back, not by trusting "published".
+
+### Why this matters for the portfolio
+
+- A pause on sales is a money change: the plan put "never block someone finishing a payment" above "block new sign-ups", and wrote both as rules before code.
+- Copy and claims were checked against what the client actually said, and against the live product, before anyone outside saw them.
+
+---
