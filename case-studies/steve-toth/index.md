@@ -7789,3 +7789,35 @@ Steve asked overnight that from Monday 2026-12-21 TothBot take Free sign-ups onl
 - Copy and claims were checked against what the client actually said, and against the live product, before anyone outside saw them.
 
 ---
+
+## 2026-12-17, a TothBot chat that had failed for days on the model's 1,000,000-token limit got a summary system, and staging caught two problems no review had
+
+A Pro member's chat answered "tothbot has the hiccups" to every message for two days. The lead developer asked for it closed this week. Root cause, proposal, build, five reviews and a staging walk happened in one day; the fix is open as notebookagency/stevetoth.ai#671 for the lead developer's review, not merged.
+
+### What shipped
+
+- **Root cause from the run data:** the API resends the whole chat every turn. That chat's last good answer sent 995,766 input tokens; the next paste passed the 1,000,000 limit and every later request got a 400, including "??" and Try again. Reproduced on live with a 6 MB paste. A separate cause (out of credit, Dec 11) was split out instead of blamed.
+- **The fix, 24 commits on one branch:** older turns are summarized and stored on the conversation (one new migration); one message is capped at 200,000 characters before anything is stored or charged; per-model prompt caching, with the per-turn "earlier answers" note moved out of the instructions so the cached prefix stays the same bytes; 5 links per message, longer pages, Google Docs read through their export link; long messages folded so a big paste no longer freezes the tab.
+- **Tests at the PR's head:** Go suite and race tests pass, AI service 338, app 2,776.
+- **Staging:** a chat of six 140,000-character messages was summarized on the fourth and the model still knew the code word from message 1; the public Google Doc answered in 12 seconds.
+
+### Decisions worth recording
+
+- **Warn, then let the second press send.** The owner first asked that too many links or a private Doc block sending. The bug hunt showed a schema paste with 7 links could never be sent, and a public Doc with downloads off could be wrongly called private. Members are still told before anything goes; a hard block remains only for messages over the cap, which the server refuses anyway.
+- **The threshold moved from 150,000 to 115,000 estimated tokens on measured evidence.** Staging showed the AI service adds about 35,000 tokens of its own prompt and tools, so "150,000" was really 209,000.
+- **A long PDF stays whole instead of being summarized to its file name**, up to 300,000 tokens. This reversed an earlier review's "only the newest file" rule after the second bug hunt showed a 2 KB screenshot could erase a 40-page report from the chat.
+- **No merge before the server work.** The PR names the two config lines only the lead developer can set on the servers.
+
+### Frictions and course corrections
+
+- **Five reviews before the PR: two bug hunts and three Codex rounds,** each finding fixed with a test that failed first. They caught a data race that could crash the API, a summary saved after the model failed mid-way, and a send that could go after the member left the chat.
+- **Staging found what none of them did.** Its config had no page-read setting, so the model read pages itself, Firecrawl failed on Google Docs, and one failed tool call ended the whole answer. That was also true on live. Found by printing the server's logs through a throwaway workflow branch, since there is no server access.
+- **The "summarized" notice never showed in the app:** the chat reloads from storage and the flag isn't stored. Left out and written into the PR rather than shipped half-working.
+- **The PR text was rewritten** to a short, scannable version on the owner's ask, then opened only after he saw it.
+
+### Why this matters for the portfolio
+
+- The fix started from the client's own run data, with token counts, not a guess, and kept two causes apart that looked like one.
+- Reviews by a second model and a fresh agent were treated as necessary but not sufficient: the staging walk on real config found the bug that mattered most.
+
+---
