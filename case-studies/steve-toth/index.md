@@ -7821,3 +7821,34 @@ A Pro member's chat answered "tothbot has the hiccups" to every message for two 
 - Reviews by a second model and a fresh agent were treated as necessary but not sufficient: the staging walk on real config found the bug that mattered most.
 
 ---
+
+## 2026-12-18, TothBot's holiday trial pause built, reviewed three times and tested on staging, and the client's site stopped sending sign-ups to a pre-launch pop-up
+
+The client asked for no new free trials over the holidays, and separately flagged that his personal site still showed pre-launch "join the waitlist" buttons although the product had launched. Both were done the same day: the site fix went live, and the pause became a tested pull request waiting on the lead developer.
+
+### What shipped
+
+- **Site fix, live:** 31 buttons that opened a pre-launch "Notify me" pop-up now follow their links, 13 "Join the waitlist" buttons say "Start free trial" and open sign-up, the subscriber count reads 30,363 everywhere, and the social share picture was re-rendered with the new count. Because Cloudflare cached that picture for 7 days, its link on 116 pages got a version tag. Clicked through on the live site after the deploy.
+- **Trial pause, PR #676:** two settings switch it on and off by the clock (Mon Dec 21, 5 PM to Jan 5, Toronto), so nobody deploys on the holiday. A trial checkout during the pause is refused, paying now still works, trials already running finish, open browser tabs switch over without a reload, and the welcome email tells eligible new members when trials return.
+- **Checks at the PR head:** all Go packages, 2,763 app tests, the build and the email checks pass. On staging, with a 20-minute pause: before it the trial was offered, during it a trial was refused, a Pro payment went through and the page showed the waitlist notice, after it a new trial started and an open tab switched back by itself.
+
+### Decisions worth recording
+
+- **Only free trials pause; paying stays open** (the client's "let them pay" and "trials are back January 5"). The earlier plan had closed all new subscriptions.
+- **The click time decides at the 5 PM edge.** Two review rounds kept finding seconds-wide ways a trial could slip through when the cutoff was enforced at the payment provider (its automatic retries, a card saved before a late refusal). Rather than patch each one, the owner was asked a product question: should a trial clicked at 4:59:59 finish? Yes. The provider-side cutoff was removed, which closed three findings at once and left the billing code as it was on live.
+- **The websites were left alone for the pause:** their buttons lead into the app, which shows the notice.
+- **Accepted, written down:** two sub-second or rare edge cases from the third review, by the owner's call, instead of a fourth round on a Friday deadline.
+
+### Frictions and course corrections
+
+- **My first cutoff fix read the clock twice,** so a slow request lost it; the second review caught it. A timer I put in a shared data hook ran once per screen part, so one tab sent several requests. Both became new patterns in the bug-hunt library.
+- **The bug hunt and the second review independently found the same trap:** the welcome email's database migration would be silently skipped if another open PR's higher-numbered migration ran first. The merge order is now written in both places.
+- **I told the owner the client's docs page was updating; it was not.** The deploy showed green while the docs rebuild had failed its own check since the night before. Corrected the same day, from the deploy logs.
+- **Staging could not be viewed in the owner's browser:** the live product's sign-in cookie covers the staging subdomain too. I would not clear his live session; he cleared staging himself.
+
+### Why this matters for the portfolio
+
+- A money change was built against written rules, reviewed by a different model three times, and walked on staging with real test-mode payments before anyone was asked to merge it.
+- When fixes started chasing an edge, the right move was a product question to the owner, not another patch: one answer removed a whole class of findings.
+
+---
