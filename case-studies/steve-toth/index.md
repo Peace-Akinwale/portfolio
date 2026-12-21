@@ -7996,3 +7996,34 @@ The client sent a phone screenshot of TothBot's Notebooks page. "Filter by" sat 
 - Every claim came with screenshots at named widths and engines, so the owner could check each fix without opening a device.
 
 ---
+
+## 2026-12-21, the client's product closed to new members overnight; 17 upgrade points moved to a waitlist in two PRs, with three older billing bugs found and filed on the way
+
+The client decided on Dec 20 that TothBot would take no new members from midnight Toronto on Dec 22 until mid-January. Every place a free account could upgrade (17, listed in his own document) had to send people to one waitlist form instead, and the free plan moved from 5 notes a month to 5 a week. The deadline was about 30 hours, and the developer who deploys had to review and ship it before midnight.
+
+### What shipped
+
+- **PR #681**, merged and deployed by the developer at 16:47 UTC: the waitlist at most of the 17 points, the credits bar emptying at 0, and reset dates that agree.
+- **PR #686** (7 commits, head `45322351`), assigned to the developer with a short list of go-live steps: one rule for all three checkouts (an idle checkout turns into the waitlist, a payment already started finishes, a failed one says why), the sign-up page showing the waitlist first to new visitors, the marketing site following the app's answer both ways, the weekly free plan with its emails and a migration, and two older credit bugs (two tabs could spend two credits on one note; sign-ups on the 29th to 31st saw the wrong reset date).
+- Checks at the final head: 2,895 UI tests (also run in Toronto time), API build, type check, lint and format, all passing. 168 screenshots: 17 screens at 4 widths in Chromium and Safari's engine.
+- **Three GitHub issues** for older billing bugs found by the review, each with a read-only check of live data and a fix plan: #689, #690, #691.
+
+### Decisions worth recording
+
+- **When the developer merged the first PR early, the rest went into a second PR, not a rewrite of the first.** The merged version was already live and correct for most points.
+- **Every checkout asks the server, not the browser clock, whether doors are open,** in its own request, before the last price check. No answer means no payment. A browser clock running behind could otherwise pay after the close.
+- **The owner approved the new wording himself** (FAQ answers, form error, "Doors closed before your payment started, so your card was not charged.") rather than waiting on the client overnight.
+- **Older bugs were filed, not fixed in the deadline PR.** Before filing the webhook bug, live billing and the live database were checked read-only: nobody was in the affected state, so it waited.
+
+### Frictions and course corrections
+
+- **Fixes for review findings created new findings.** Round 2 added an automatic re-read of the note count at the weekly reset and an automatic unlock retry. Round 3 found new problems in both. They were removed and the app went back to its live behavior, instead of a third layer of patches. The review skill now carries that rule.
+- **An earlier round of fixes introduced regressions of its own** (the doors check ran after the price check; a failed read let a payment through). Each was fixed with a test that failed first.
+- **One screenshot pass caught a phone bug the tests did not:** the waitlist link ran off the edge at 390 px.
+
+### Why this matters for the portfolio
+
+- A same-day business decision became a working, reviewed change across app, API, emails and marketing site inside the deadline, without anyone merging or deploying except the person whose job that is.
+- The review loop had a stopping rule. When a fix made things worse, the fix was taken out.
+
+---
