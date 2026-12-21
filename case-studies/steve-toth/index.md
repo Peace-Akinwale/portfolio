@@ -7910,3 +7910,31 @@ The client wrote up, in his own document, that docswatch.stevetoth.ai had not up
 - Root cause from logs and the real failing page, a failing test before the fix, and the side effects named before the owner said go.
 
 ---
+
+## 2026-12-21, a paying member's repeated "hiccups" errors traced to a 4,096-token answer cap, which also turned out to block the Dec 17 long-chat fix
+
+The client asked for a Monday update on a member (a small web studio) whose TothBot answers kept failing with "tothbot has the hiccups", and guessed a token limit. The owner asked for the real cause and a plain update.
+
+### What shipped
+
+- **The cause, from live request records (read-only):** the AI service sends a 4,096-token answer cap on every model call, and the model's hidden thinking counts toward it (up to 3,842 tokens seen). The member pastes whole pages and asks for full section-by-section plans. Since the Dec 19 release, 85 of his 101 tries failed or stopped mid-sentence; all of the platform's errors of that type Dec 19 to 21 were his.
+- **The fix needs no code:** two settings a developer added on Dec 7 but never turned on live (answer cap 16,000, thinking budget 4,000), with the cost per request worked out ($0.04 to $0.16 held, charged only for use) and the provider balance checked ($64, about two weeks).
+- **A comment on the long-chat PR** tagging the two developers with the exact settings, and a Slack update for the client drafted for the owner to send.
+
+### Decisions worth recording
+
+- **The client's guess was close but pointed at the wrong limit.** It was the length of one answer, not of the chat. The second chat the member shared failed on its very first message, which ruled out chat length.
+- **The Dec 17 long-chat work was rechecked, not assumed fixed.** It had shipped on Dec 19 inside a release, but its summary step uses the same cap: 26 tries, 0 summaries saved across all 1,412 chats.
+- **Deploys were checked against error times** because the client asked directly: the only deploy came hours before the errors started.
+
+### Frictions and course corrections
+
+- **The first draft overclaimed.** A second review caught three things: the "not the release" line was unproven (his many-tool questions failed 15% before the release and 80% after, other members unaffected), summary calls were being counted as member tries, and the stopgap advice was promised to work. The draft was corrected before the owner saw it.
+- **The owner rewrote the developer comment** to say plainly what shipped, what setting was missing, and what to restart, and asked that every GitHub handle be checked before tagging. That is now a standing rule.
+
+### Why this matters for the portfolio
+
+- One undersized setting caused a member-facing failure and quietly disabled a separate feature. Reading the request records found both; reading the code alone would not have.
+- Numbers in the update were each checked against live data, and claims that could not be proven were labeled as such.
+
+---
