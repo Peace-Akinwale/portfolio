@@ -7938,3 +7938,30 @@ The client asked for a Monday update on a member (a small web studio) whose Toth
 - Numbers in the update were each checked against live data, and claims that could not be proven were labeled as such.
 
 ---
+
+## 2026-12-21, the client's cross-post page could not answer "was this sent?"; rebuilt into X and YouTube tabs where every row says Sent or Not sent
+
+The owner could not tell from Radar's cross-post page which of the client's LinkedIn posts had gone to X or YouTube. Automatic X sending had been on since Dec 18, but only for posts that arrived after it was switched on, so older copies sat waiting with no clear sign of it.
+
+### What shipped
+
+- **Three backlog posts handled on the owner's word:** one sent to X by hand, one set aside, and one scheduled for Tuesday 9 AM Toronto through a one-time task (the page itself can only send at once).
+- **The page rebuilt and live the same day** (commit `53bc434b`): an X tab and a YouTube tab, each listing every post, each row saying "Sent <date>" or "Not sent" (YouTube: "Posted" / "Not posted"), red when a copy needs a fix, with a count on each tab. Live check after deploy: X tab 7 sent, 1 not sent; YouTube 8 not posted.
+- Full test suite 3,372 passed; checked at phone, iPad and desktop widths in two browser engines.
+
+### Decisions worth recording
+
+- **The owner's idea (separate X and YouTube) was taken; my add-on was rejected.** I proposed grouping "not sent" above "sent". He said each card should simply show its own status. The build followed his version.
+- **"Delete from Radar" became Skip.** Radar has no delete; a skipped copy now leaves its tab, with "Show skipped" kept so the action can be undone.
+
+### Frictions and course corrections
+
+- **A review before showing the owner caught two problems the demo data hid:** the post he had asked to remove would have reappeared on the live page, and the next morning's scheduled send looked for the old status word "Ready" and would have refused to send once the new page went live. Both were fixed before release.
+- An operating-system update mid-session disabled git until the owner accepted a license prompt; the release waited for him.
+
+### Why this matters for the portfolio
+
+- A status screen is only useful if it answers the owner's actual question at a glance. The fix was a clearer model (one status per row, per destination), not more features.
+- Automations that read the screen are users of it too: changing a label meant checking what else reads that label.
+
+---
