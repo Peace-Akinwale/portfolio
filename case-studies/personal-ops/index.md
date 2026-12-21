@@ -110,3 +110,35 @@ Written the same day, from `telegram-agent` commits `276e14a` to `d7357c8` (D65)
 
 ---
 
+## 2026-12-21, two Macs, one external drive, and an index every AI tool can read
+
+The MacBook Pro was short on space and the owner works from two Macs with different AI sessions on each. The ask: move the heavy, rarely used files to a new 2 TB SSD, gather an older USB batch onto it, copy all projects and every Claude Code transcript there so the second Mac can read them, and make sure any AI tool can find things on the drive later.
+
+### What shipped
+
+- **Four folders moved off the Mac** (Sway study HAR files, 44 GB; a study run, 4.9 GB; two video builds), each deleted only after file counts and total bytes matched on the drive. Free space went from 132 GB to 188 GB.
+- **The older USB batch and a PC backup copied across**, both matching exactly (26,614 files and 30,835 files).
+- **A full copy of the projects folder (about 1.55 million files, 73 GB) and every Claude Code transcript** (about 11,000 files, 9.5 GB), checked folder by folder against the Mac.
+- **One README at the top of the drive** that lists every batch, what reads it and how to bring it back, and opens with a block any AI tool copies into its own standing rules the first time it sees the drive. The Mac's Claude and Codex rules point to it too.
+
+### Decisions worth recording
+
+- **A folder per Mac, no shared folder.** The first layout had a shared folder; the owner dropped it as wasted space, since either Mac can read the other's folder. The README, not the folder layout, is what makes things findable.
+- **Move only what is rarely needed.** The drive will not always be plugged in, so day-to-day files stayed, and each emptied folder keeps a note saying where its files went and to plug in the drive.
+- **Raw browser recordings with live login data were deleted from the Mac, with the owner's yes, and not copied.** Cleaned recordings and test fixtures stayed. The owner chose to leave the raw ones already on the drive.
+- **Old code worktrees were checked, not deleted.** Every commit in them sits on a branch, but three held live or unsaved work; the owner chose to leave all of them for now.
+
+### Frictions and course corrections
+
+- **The first full copy came up 118,000 files short.** Other AI sessions had created three new code worktrees while the copy ran. A second pass filled the gap; the final check still differs by a few dozen files that other sessions were writing at that moment, and the manifest says so.
+- **The drive filled far faster than the data.** ExFAT gives every tiny file a whole block, so 80 GB of mostly small files took several times that on disk. The owner kept it as is rather than packing it into archives the other Mac would have to unpack.
+- **Git stopped mid-session** after an Xcode update wanted its license accepted, blocking every session that used git until the owner accepted it.
+
+### Why this matters for the portfolio
+
+- Copy, count, compare, then delete is what made moving 51 GB of the only copies safe. Every number above came from a check, not an estimate.
+- When several AI agents work on one machine, "the copy matched" has to account for what they change during the copy; this one says exactly what differed and why.
+- Could be an article: setting up storage so any AI tool on any machine finds your files without being told.
+
+---
+
