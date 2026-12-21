@@ -7880,3 +7880,33 @@ The client saw that more members upgrade during their trial than at its end, put
 - Claims were checked against the source before handover, and guesses are labelled as guesses on a page the client may read.
 
 ---
+
+## 2026-12-21, the client's public docs-change site had published nothing for 13 days; one mismatched HTML tag was the cause
+
+The client wrote up, in his own document, that docswatch.stevetoth.ai had not updated since Dec 8 and guessed the feed connection was to blame. The owner asked whether it was true and then to fix it.
+
+### What shipped
+
+- **The cause, traced from the run logs:** Radar's highlighter decided "inside the document head" by checking whether a tag starts with `<head`, so it also matched `<header>` and skipped every word in a page header. Anthropic prints its Usage Policy's "Effective" date in a header. When that date changed on Dec 8, the old version of the page got no highlight, and the site build, which refuses any behavioral change without one, failed every run from Dec 9 to Dec 21. Every run still showed green, because that step may fail without failing the deploy.
+- **The fix** (content-ops `bc7363c4`): tags compared by whole name, a test that failed first, and the archive render version raised from 8 to 9. 3,369 Radar tests passed before the push; live, the failing page went from 0 highlighted passages to 1.
+- **An alert** (stevetoth.ai `131896f6`): a failed rebuild now posts the failing check and the run link to the owner's alerts channel. 8 tests.
+- **Result, checked live:** the rebuild passed, 745 change pages went live, the RSS feed moved from Dec 8 to Dec 21, and two catch-up subscriber emails went out with the 55 changes they had held back.
+
+### Decisions worth recording
+
+- **The render version bump was required, not tidy-up.** The site build reuses saved page copies keyed on that version, so without it the build would have reused the old unhighlighted copy and failed again. The cost was one slow rebuild that re-fetched 4,123 pages.
+- **Only the fix was pushed.** The local branch held 11 unpushed commits from other sessions and was 23 behind; the fix went out from a clean copy of the remote branch instead of pushing someone else's work.
+- **The client's guess was checked, not followed.** The feed loaded fine (1,450 changes); the cause was one page's content, his second-listed possibility.
+
+### Frictions and course corrections
+
+- **The Dec 18 entry above dated this failure wrong.** It said the rebuild had failed "since the night before"; the run logs show it failed from Dec 9.
+- **The approvals looked lost.** The owner had approved changes all week and they never reached the site. They were safe in Radar; only the publishing step was stuck.
+- **A second look before going live** found two effects the first plan missed: the catch-up emails (55 changes in one daily and one weekly, so people on both lists got them twice), and that the version bump was what made the fix reach the site at all.
+
+### Why this matters for the portfolio
+
+- A silent failure in one product (a highlighter) stopped another (a public site and its emails) for two weeks. The fix closed both the bug and the silence.
+- Root cause from logs and the real failing page, a failing test before the fix, and the side effects named before the owner said go.
+
+---
