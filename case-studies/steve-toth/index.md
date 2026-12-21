@@ -7965,3 +7965,34 @@ The owner could not tell from Radar's cross-post page which of the client's Link
 - Automations that read the screen are users of it too: changing a label meant checking what else reads that label.
 
 ---
+
+## 2026-12-21, the client flagged one misplaced button on his phone; the device audit that followed found the list view cutting columns on every screen size, desktop included
+
+The client sent a phone screenshot of TothBot's Notebooks page. "Filter by" sat alone on its own line, and the list view's Category column was cut to "CATEGO". The owner asked for both fixed, for phone and iPad layouts that stay close enough to desktop that a member would not notice the difference, and for every member page to be checked.
+
+### What shipped
+
+- **PR #679, the filter row:** the quick filter buttons were in their own wrapping box. Once it wrapped on a narrow screen it took the whole row, so "Filter by" could never sit beside Favorites. The box now lays its buttons into the shared row (`display: contents`), and the list/grid switch is always the row's last item at the right edge, as on desktop. Phones go from four rows to two.
+- **PR #680, the list view:** the table drew every column at fixed minimum widths, about 844 px, inside a box that was 798 px wide on a 1280 px laptop with the sidebar open. So the "Read Note" button was half cut even on desktop. The table now measures its own width, and columns leave in a fixed order (button, author, date, then the category moves under the title). A sweep of every width from 320 to 1600 px on all three list pages found no sideways scroll.
+- Both merged and deployed the same day on the owner's go-ahead; the full test suite (2,804 tests) passed.
+- **Checked on five kinds of screen:** Chromium at five widths; Safari's engine with iPhone and iPad profiles; two Android phone profiles; real iPhone Safari in Apple's simulator. All of it free and on the owner's own Mac.
+
+### Decisions worth recording
+
+- **Columns respond to the table's own width, not the window's.** The sidebar takes a different share at each size, so the same window can give the table 798 px or more than 1,000 px. Window-size rules would have broken on one side or the other.
+- **The redundant button drops first.** The title is already the same link, so the action button is the first column to go. Author, date and category stay as long as possible.
+- **The owner ruled that layout-only fixes the client is waiting on skip developer review, staging and the second-model code review.** Those rules exist for money and access code. Screenshots at every size are the proof instead.
+- **Fixes in files another session was changing were handed to that session, not edited in parallel.** One cramped Settings card was listed and passed on with the checking rule attached.
+
+### Frictions and course corrections
+
+- **The first filter fix moved the problem.** The owner asked whether mobile matched desktop. A side-by-side comparison then showed the list/grid switch on a row of its own on phones, and with a category chosen, the first version pushed it below the chip on desktop too. It was reworked so the switch is always the row's last item, and re-measured at every width.
+- **Chrome-only screenshots were not enough for the owner.** He asked for Safari and Android coverage that runs free on his Mac. That took installing Safari's test engine and the iPhone simulator. The simulator's password box dropped typed letters, so the owner signed in by pasting.
+- **The 10-minute limit he set for the iPhone check ran out** before sign-in worked. The check finished on the next try, after he pasted the password.
+
+### Why this matters for the portfolio
+
+- A complaint about one button on one phone was treated as a sign of a class of bugs. The audit found a worse one (columns cut on desktop) that nobody had reported.
+- Every claim came with screenshots at named widths and engines, so the owner could check each fix without opening a device.
+
+---
