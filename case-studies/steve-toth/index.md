@@ -7852,3 +7852,31 @@ The client asked for no new free trials over the holidays, and separately flagge
 - When fixes started chasing an edge, the right move was a product question to the owner, not another patch: one answer removed a whole class of findings.
 
 ---
+
+## 2026-12-21, an inventory of the client's 50 TothBot skills and 357 notes showed only 3 notes link to their skill
+
+The client saw that more members upgrade during their trial than at its end, put "pages for skills, linked from the notes" on next year's roadmap, and asked for a roadmap document. The owner narrowed that to the groundwork first: a list of every skill the client made and the notes that talk about each, so the pairs are ready when the pages get built.
+
+### What shipped
+
+- **A Notion page in the owner's workspace** (private draft) pairing the 50 published TothBot skills with notes. Each skill has a main note, notes that name it in passing, and same-topic notes marked as guesses. A second table covers 16 more of the client's skills that are not in TothBot yet, taken from the team's skills review sheet.
+- **The numbers:** 40 of the 50 skills have a main note. Only 3 notes link to their skill today; most link to a chat agent of the same name instead. 2 skills have no note at all. Of the AI Notebook's 102 notes, none uses the new "Claude Skill" note type yet.
+- **Read-only throughout:** one read-only query each for skills and notes on the live product database, plus the Notion databases. The note ids matched one for one (357 in the product, 255 + 102 in Notion).
+
+### Decisions worth recording
+
+- **An inventory, not a roadmap document and not a build.** The owner threw out the first draft, a roadmap document, and said this kind of sorting belongs in a Notion page. A Notion list needs no staging or pull request; that process starts only when the client says to build the pages in the product.
+- **Matching is explained on the page.** A note counts when it links to the skill, links to the agent of the same name, or names the skill. Topic-only pairs are labelled as guesses, not presented as fact.
+
+### Frictions and course corrections
+
+- **The owner's Notion account cannot open the AI Notebook database.** On his instruction I used the client's own read-only Notion access instead of leaving half the notes uncounted.
+- **A review before handover caught overreach.** Three "mentions" of the Next Question skill were just the phrase "next question" in prose, and were dropped. "5 skills with no note" rested on name search only; a pass through the notes' categories cut it to 2. The first list of skills outside the product could not say who made them; the team's skills review sheet settled it.
+- **I first proposed the release process** (staging, PR, the lead developer) for something that lives only in Notion. The owner laughed it off; the process now matches where the work lands.
+
+### Why this matters for the portfolio
+
+- A roadmap line ("link skills from notes") became a measured gap: 3 of 50 linked today, with every pair listed for whoever builds it.
+- Claims were checked against the source before handover, and guesses are labelled as guesses on a page the client may read.
+
+---
