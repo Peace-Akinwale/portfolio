@@ -8054,3 +8054,32 @@ TothBot closed to new members on schedule. The next morning a colleague tested t
 - Outside findings were answered with an honest count of which were ours, then a change in method, on the same day.
 
 ---
+
+## 2026-12-22, the docs-change site now holds back one bad new page instead of stopping; the first design was thrown out after three review rounds
+
+Follow-up to Dec 21, when one page with no highlight stopped the client's public docs-change site for 13 days. The owner asked that a failing page be skipped and the rest published.
+
+### What shipped
+
+- stevetoth.ai `9357dbd5` on main: a brand-new change whose page has no highlight is left off the site (no page, in no list, feed or sitemap) and the rest publish. "Brand new" means alone on its page that day, nothing for it already in the output, and the live site answering "not found" at all three addresses that day could use. Anything else fails the build as before.
+- The alert from Dec 21 now also posts any held-back change to the owner's alerts channel, and a failed build names held changes from its whole log.
+- Checked: 233 tests pass; on the real feed the old and new builds wrote byte-identical files when nothing failed; forced failures on real pages behaved as the rules say. First live deploy passed: 1,485 changes read, 761 change pages, nothing held, no alert.
+
+### Decisions worth recording
+
+- **Dropped "keep a live page on its earlier copy."** The first design also protected pages already live. A different model (Codex) reviewed it three times and each round found a new way a live page could be deleted or link a missing page, because a page's address depends on the other changes that day. The owner narrowed it to brand-new changes only, the case that caused the outage.
+- **Removed two of my own review-round fixes instead of patching them.** A second read of each page copy (with a byte check) and saving the held list after every decision caused three of one round's four findings. On the owner's word ("stop patching and simplify") both went; one read per copy and reading holds from the build log closed them.
+- **Accepted two last findings in writing.** Both need a build folder reused or shared, which the hosted deploy never has. The owner accepted them and the change shipped.
+
+### Frictions and course corrections
+
+- Seven review rounds, 24 findings handled. A round's findings were sometimes caused by the previous round's fixes, which is why the process changed mid-way to: one rule per cause, a table of every place that can break it written before editing, then one fresh check.
+- My first real-data comparison showed 165 differences between old and new builds; all were leftover files my cleanup had skipped (the copy folders are ignored by git), not build differences.
+- A test passed only because another test file imported a module first; found and fixed on the way.
+
+### Why this matters for the portfolio
+
+- A safety change to a public site was cut back to the version that could be proven, rather than shipped with every edge case argued away.
+- When fixes kept generating new findings, the method changed: rule, table of places, smallest fix, then stop.
+
+---
