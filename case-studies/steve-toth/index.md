@@ -8083,3 +8083,34 @@ Follow-up to Dec 21, when one page with no highlight stopped the client's public
 - When fixes kept generating new findings, the method changed: rule, table of places, smallest fix, then stop.
 
 ---
+
+## 2026-12-22, two billing bugs fixed and reviewed, one closed after a test showed it was harmless; nothing merged yet
+
+Follow-up to Dec 21, when three older billing bugs in the client's membership app were found and filed. Today they were fixed in order, reviewed by a second model, and left ready for the lead developer.
+
+### What shipped
+
+- Three pull requests opened, none merged: #696 and #697 (a member who scheduled a cancellation could lose it if a second purchase of the same plan went through) and #698 (the annual checkout could charge $564 after showing $444 when the last founding seat filled mid-checkout).
+- #698: the checkout now sends the price it showed; the server reads the price once, refuses a moved price before any charge, and the screen shows one price at most after a refusal.
+- #696 passed a staging test with the payment provider's test mode and a test token: a second purchase of the held plan was refused, the provider kept the cancellation, and there was still one subscription.
+- Each PR: whole Go test suite and app checks passing (2,919 to 2,927 app tests); every fixed finding has a test that fails on the code before it.
+
+### Decisions worth recording
+
+- **Closed one of the three bugs instead of shipping its fix.** The fix for #689 (a paused member moved to Free by an abandoned checkout) created five new problems under review. The owner asked whether being on Free was even wrong; a test on the live code showed the member's own plan comes back as soon as the provider says it is active again. The issue and its PR were closed.
+- **Refused only "active" as already-held, not "disputed".** A first version also refused disputed accounts; a reviewer showed a dispute hides a failed renewal, which would have blocked the member from paying it.
+- **Cut the screen half back to a single message.** Three review rounds each found a new problem in what the previous round added after the refusal (re-reading plans and billing, closing the dialog, moving the sign-up on). Those were removed; the message alone cannot be worse than what is live.
+- **Waited for the lead developer rather than merging a staged, reviewed fix.** The owner's release rule asks for two sets of eyes; the PRs were tagged for him instead.
+
+### Frictions and course corrections
+
+- Two reviewers running at once shared one scratch folder and one overwrote the other's copy mid-run; the rule for parallel reviewers now gives each its own folder as well as its own database.
+- A test written to prove a late answer could put the old price back passed on the old code too; it was looking at the button, not the stored price. Rewritten to read the stored price, it failed on the old code as it should.
+- A docs-generation script rewrote a 23,000-line file with the wrong line endings; caught by the diff size and restored.
+
+### Why this matters for the portfolio
+
+- Not every filed bug deserves a fix: one was tested, found harmless and closed, which removed risk instead of adding code.
+- When review rounds kept finding problems in the previous round's additions, the additions were removed rather than patched again.
+
+---
