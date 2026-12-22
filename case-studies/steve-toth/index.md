@@ -8027,3 +8027,30 @@ The client decided on Dec 20 that TothBot would take no new members from midnigh
 - The review loop had a stopping rule. When a fix made things worse, the fix was taken out.
 
 ---
+
+## 2026-12-22, a colleague's hand testing found 8 bugs our automated checks had passed; the checking method changed the same day
+
+TothBot closed to new members on schedule. The next morning a colleague tested the release by hand and found 8 bugs. The owner asked why he found so many and how to stop it happening again.
+
+### What shipped
+
+- **The pause went live on time:** the public status feed showed new sign-ups paused at 05:04 UTC, four minutes after the deadline.
+- **The waitlist page was rebuilt to the client's notes:** product logo and colors, a working free sign-up link, larger copy. One real sign-up was sent and the confirmation email arrived.
+- **A bug-by-bug review** of the 8 findings plus one extra: four in our own work, one likely, two not ours, two not traced.
+- **Six new checks** in the owner's standing rules and in the skill that prepares pull requests.
+
+### Decisions worth recording
+
+- **The page promises 5 free notes a week, not the "5 a month" in the client's request,** because the allowance is changing. The cost, accepted openly: the page is ahead of the app until the open pull request ships.
+- **The three older billing bugs are ordered by shared files, not by size.** The one in server code alone goes first; the other two change the same payment file, so they go one at a time.
+
+### Frictions and course corrections
+
+- **Unit tests, screenshots at four widths and second-model code review all missed the same kind of bug.** Each checks what the builder already thought of. The misses were a 320 px phone, a title that looked right but did nothing when clicked, real PDFs, and a file edited after it was attached.
+- **One bug was known and only written down.** The closing banner runs on a fixed date and would stay up after reopening. The new rule: a small known problem gets fixed, not noted.
+
+### Why this matters for the portfolio
+
+- Outside findings were answered with an honest count of which were ours, then a change in method, on the same day.
+
+---
