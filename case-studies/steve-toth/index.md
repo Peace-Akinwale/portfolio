@@ -8177,3 +8177,31 @@ The client asked for two things before the holidays. First, every waitlist link 
 - The fix surfaced older drift between the app and Stripe and closed it, instead of leaving it for next year's renewals.
 
 ---
+
+## 2026-12-23, three people let in while the product was closed to new members, without touching the closed checkout
+
+The membership app had been closed to all new sign-ups since 2026-12-22, with the checkout refusing everyone. The owner asked for two free years and two paid places anyway. The app had no "let this one person in" switch, and opening the checkout for an afternoon would have let anyone in.
+
+### What shipped
+
+- One free year: a single row in the app's free-access list (expires 2028-01-01). The account showed Pro within a minute.
+- The other free person already had free access to 2028; nothing changed.
+- One paid place: a one-time Stripe Payment Link at the normal $444/year price, limited to one payment, with tax on, carrying the member's app account id. He paid at 16:55 UTC. The app's existing webhook linked the payment to his account with no extra code: Pro, active, price saved as $444, renews 2027-12-23.
+- The second paid place waits on that person's reply.
+
+### Decisions worth recording
+
+- **A payment link, not a subscription created by hand.** Creating a subscription by hand needs a card already saved on the Stripe record, and a new person has no way to add one while the checkout is closed. The link collects the card and creates the subscription in one step, and the account id on it lets the app's normal billing code do the linking.
+- **Every live write was approved one at a time and read back.** That covered the free-access row, the payment link and the card details.
+
+### Frictions and course corrections
+
+- The first plan said "save their card on the Stripe record first". Peace asked how a new person could add a card while payments were closed, and that question changed the approach to the payment link.
+- The webhook linked the payment but left the saved-card details empty, so the billing page would have shown no card. Copied by hand from Stripe on Peace's yes. The cause is not yet looked into.
+- The approvals came through a voice session relaying Peace's words. A bare "yes" with nothing it answered was not treated as approval; the exact change was put back to him first.
+
+### Why this matters for the portfolio
+
+- A business exception (let these few people in) was handled with the payment provider's own tools and the app's existing billing path, not a code change or a temporary hole in a closed checkout.
+
+---
