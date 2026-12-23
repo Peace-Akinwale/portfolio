@@ -8205,3 +8205,34 @@ The membership app had been closed to all new sign-ups since 2026-12-22, with th
 - A business exception (let these few people in) was handled with the payment provider's own tools and the app's existing billing path, not a code change or a temporary hole in a closed checkout.
 
 ---
+
+## 2026-12-23, six pull requests combined into one release in an afternoon, with a hidden migration clash and a payment-loss risk caught before staging
+
+The engineering lead asked for release 1.1.18 built and green the same day so it could go live that night: five of Peace's billing and sign-up PRs plus a teammate's eight QA fixes. Two of the PRs had never run CI, because they were built on another open PR's branch.
+
+### What shipped
+
+- Branch `release/v1.1.18` with #686, #696, #697, #698, #700 and #694; release PR #701 to main, assigned to the lead.
+- Three staging candidates (`v1.1.18-rc.1` to `rc.3`), each deployed to staging successfully.
+- Final checks: all 12 Go test packages (also with the race checker), 2,937 app tests, build, site checks.
+- Three full second-model (Codex) review rounds plus a check of the last fix; every finding fixed or accepted in writing by Peace.
+
+### Decisions worth recording
+
+- **Renumbered a migration that looked fine.** Two PRs used the same database migration number. One of them had already run on the shared staging server from its own test tag, though it was not in this release. The migration runner skips any number at or below the highest it has run, so staging would have silently skipped the release's email change. Moved it above every number any server had seen, and wrote the follow-up the other PR now owes into the release PR.
+- **Saved the paid plan first, on its own.** The combined code wrote the paid plan and the billing details in one database write after Stripe had taken the money, so a failed or interrupted details save took the plan away and a retry could charge again. The plan is now written first, then the details, then the trial email.
+- **Accepted one gap on purpose.** If the browser closes during the details save, the details are lost but the plan is kept. Peace chose to ship rather than add a fourth review round.
+
+### Frictions and course corrections
+
+- The first fix for the payment-loss risk (save the plan alone if the combined write failed) was wrong twice over: it could not run once the browser had closed, and it turned a correct "busy" answer into a server error. The second review caught both; the fix was removed and replaced with the simpler order.
+- A test written for one PR failed once combined, because another PR now refuses the second of two simultaneous Pay presses. The test was right to fail; it now accepts that answer.
+- The local machine's newer Go version could not build the project; the release was checked on the version CI uses.
+- Commits went out under the client's name from the shared checkout's git settings; caught and re-authored before the first push, with the code byte-for-byte unchanged.
+- Staging payment tests used up five of the last six founding seats on staging (not live).
+
+### Why this matters for the portfolio
+
+- Merging other people's finished work is where silent failures hide: a migration number spent by a test deploy and a transaction boundary that only mattered once two PRs met. Both were found by checking every environment and every failure path, not by the green test run.
+
+---
