@@ -8114,3 +8114,35 @@ Follow-up to Dec 21, when three older billing bugs in the client's membership ap
 - When review rounds kept finding problems in the previous round's additions, the additions were removed rather than patched again.
 
 ---
+
+## 2026-12-22 to 2026-12-23, the client's student portal had shown no new docs changes for about 20 days; a list cut at 1,000 rows was the cause, and the rebuild fixed the causes behind seven bugs
+
+The coaching portal copies the docs-change feed from the client's news app. A routine health check found the portal had taken no update since about Dec 2, while every job still reported success. The owner asked for the fix, then a bug hunt, then a lighter list page, then change pages laid out like the public site.
+
+### What shipped
+
+- The feed now reads its lists in pages (`21a7bb0e`, `848e7a6b`). The database hands back at most 1,000 rows per answer, so once the history passed that size the newest records had been dropped with no error. An update the portal refuses now counts as a failure and alerts the owner.
+- Portal `e877c2b` with migration 044: one update at a time, the portal shows exactly what the news app has published, one notification per person, and a lighter list page.
+- Portal `1cd816a`: each change page now has a summary, a before and after card, What changed, Why it matters and Take action, in place of one long paragraph. The structured text was already stored; the page was printing the wrong field.
+- Checked before going live: 2,024 tests passed, 108 width checks (9 real write-ups, 6 widths, 2 browser engines) with no sideways scroll, every control clicked at each width.
+- Checked on Dec 23: 1,516 changes in the news app, on the public site and on the portal.
+
+### Decisions worth recording
+
+- **Fixed five causes, not seven symptoms.** Each caller had kept its own pause between updates, so the limit moved into the portal's database, where no caller can skip it.
+- **The portal no longer guesses what was unpublished.** It used to infer it from what was missing in the newest 500 records. It now compares with the full list of published ids, and a bad or empty answer changes nothing.
+- **Kept three differences from the public page on purpose:** the longer headline (it matches the list), action steps labelled by who they are for, and the "it used to say, it now says" box. The owner saw side-by-side pictures before approving.
+
+### Frictions and course corrections
+
+- **My catch-up run caused a short outage.** About 17 update calls in six minutes, and signed-in pages showed an error on and off for about 12 minutes. The portal is on a free hosting plan with a small processing allowance. Calls are now spaced, and the portal enforces the gap itself.
+- **One change to the news app went live before the owner had said yes.** He was told the same day and it is in the record.
+- Three review rounds by a second model kept finding the same kinds of cause in new places. A written table of every place each rule applies is what closed them.
+- The Dec 23 check found one source page saved 76% short, with that day's new release missing from it. The hold rule kept the false "release removed" change off the site. Whether the release is picked up is still open.
+
+### Why this matters for the portfolio
+
+- Every job was green while the data was 20 days old. Comparing counts at both ends found it; reading job statuses would not have.
+- The limit that failed was moved to the one place every caller has to pass through.
+
+---
