@@ -8146,3 +8146,34 @@ The coaching portal copies the docs-change feed from the client's news app. A ro
 - The limit that failed was moved to the one place every caller has to pass through.
 
 ---
+
+## 2026-12-23, a card a member pays with now stays on their plan; the bulk fix also uncovered two refunds whose Stripe plans were still running
+
+The client asked for two things before the holidays. First, every waitlist link on his two sites and in the app should point to his new page. Second, members whose trial charge failed and who paid the emailed invoice with a new card kept the old, failed card on their plan, so next year's renewal would fail again.
+
+### What shipped
+
+- Waitlist: every link to the old hosted form now goes to the new page (site commit `2f85ff97`, app PR #699, release `v1.1.17`). Zero old links in the whole repository, 33 crawled pages, the live app's code, and the live notes, agents and email templates.
+- Cause of the card problem: Stripe's `save_default_payment_method` defaults to off, and the app turned it on only for trials paid with an Indian card. Confirmed live: all 8 plans that had it on were Indian-card plans.
+- In live Stripe: the setting turned on for all 161 live plans that had it off (6 past due, 45 on trial, 110 paying), one a second, each change logged before and after. A rescan found none left.
+- Two members who had paid with a new card now have it as their plan's card. The app showed Pro restored after payment.
+- Code for new sign-ups: PR #700, with tests that failed before the fix. Two rounds of review by a second model. Waiting on the app owner's review.
+
+### Decisions worth recording
+
+- **Proved the setting in Stripe's test mode before touching a live plan.** With it off, the old card stayed. With it on, the paying card replaced it. Turning it on kept the Indian card mandate settings and created no invoice.
+- **Copied the two cards by hand, not with the script.** The second review found the script's card job could still pick the wrong card in rare orders of events. For two plans, a checked manual change was safer than another round of script fixes.
+- **Set the second member's newer card even though it expires before their renewal.** The old card expires this month, and the newer one is the card they chose.
+
+### Frictions and course corrections
+
+- **Two refunded members got Pro back for about five minutes.** They had been refunded by hand before the automatic refund existed. The app moved them to Free, but their Stripe plans were never cancelled. The bulk change made Stripe resend those plans as active, and the app trusted it. The before-and-after comparison of every member's account caught it. Both Stripe plans were cancelled and their dates restored. This also stopped a charge they would have received next year.
+- The first batch of five showed no change, but the two cases sat in a later batch. Comparing only the first batch would have missed them.
+- The first review found eight blocking issues, seven of them in the one-off script, not the product code. They included options that could silently widen a "limited" live run.
+
+### Why this matters for the portfolio
+
+- A bulk change at a payment provider is also a mass replay of state into the app. Diffing every affected account before and after is what turned a silent problem into a five-minute one.
+- The fix surfaced older drift between the app and Stripe and closed it, instead of leaving it for next year's renewals.
+
+---
