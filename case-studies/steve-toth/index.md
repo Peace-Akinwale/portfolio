@@ -8265,3 +8265,38 @@ Steve's goal for 2027 is more Substack readers from the LinkedIn posts he alread
 - A feature is not done when it works on the screen you can see. Mapping every service that runs the code caught a failure that tests, the live page and a manual click would all have missed.
 
 ---
+
+## 2026-12-22 to 2026-12-24, Lens keeps the format of Google AI Mode answers; the reader was checked against a real browser on 138,000 pages, and the first live run showed how few old recordings could benefit
+
+Lens is the team's app for recording what AI assistants answer about a client. On 2026-12-22 Peace saw a Google AI Mode answer on live Lens as one flat block and asked that answers keep their headings, lists and bold on every page that shows one, because the team reads that structure as evidence. The work shipped as pull request 37 on `notebookagency/Lens` and went live on 2026-12-24 at 16:48 UTC.
+
+### What shipped
+
+- Merge commit `afa69c0` (PR head `807f9af`). Each answer now carries its layout as pieces (heading, paragraph, bullet, bold run), and one shared component draws it on the recording page, the prompt page and the comparison page. Downloads and exports are byte for byte what they were, checked on 25,000 generated pages and two sample recordings.
+- A job that adds the layout to recordings already stored, with no paid model call. Run on live on 2026-12-24 at 17:05 UTC on Peace's word.
+- The reader decides bullets from the recording's own style rules. It was compared with headless Chromium on 335 hand-written pages and 138,335 generated pages, in two browser modes: no bullet or heading it keeps is missing in the browser. 311 of the hand-written pages are stored with the tests.
+- 90 deliberate breaks of the reader's rules, each caught by a test, and 600,000 hostile inputs run with the safety net switched off.
+
+### Decisions worth recording
+
+- **When unsure, show the answer as before.** A wrong bullet is a false statement about what Google showed, so the reader keeps a layout only where it can prove it from the recording. The cost is stated in the pull request: some real layouts are lost.
+- **Layout stored as pieces, never as markdown the page reads again.** Five review rounds came from the first design, which wrote markdown and parsed it back. The rebuild removed that whole class of bug.
+- **Stopped hunting new page shapes on purpose.** The reader does not build a page the way a browser does. After two rounds of finding one more odd shape each time, the limit was written into the pull request instead of chased: a real HTML parser is a new dependency and the app owner's call.
+- **Peace chose to leave the flat answers as they are.** After the live run he was offered a change that would keep headings and bold without bullets, and declined it for now.
+
+### Frictions and course corrections
+
+- The live run gave a layout to 2 of 59 recordings (7 of 232 answers). The cause was counted the same hour: 46 of the 59 recordings do not hold the Google response that carries the bullet rule. The pull request had said the number would only be known when the job ran; it turned out low.
+- The first count after the job read 0. The count was wrong, not the job: the API leaves layouts out unless the page asks for them.
+- A browser comparison printed "0 mismatches" for a page that had 4 wrong bullets, because the tool silently skipped test pages whose words it could not key on. Rerun with matching words, it showed the bug, which was then fixed with a test written first.
+- The first round of deliberate breaks left 26 of 50 uncaught. Most were hidden behind a second layer that refused the same pages, so each layer got its own direct tests. One of those tests found a real bug.
+- An older slow spot surfaced on the way and was fixed: a page with 80,000 unclosed tags took 11 seconds to read on the live code.
+- No second model has read the final commit. Peace asked for the checks above in place of another review round.
+- A separate report from Peace the same evening: Lens said a client was "not named" in answers that were about him. Cause found by reading the code and counting on live: the label searches for the saved client name word for word ("TS (Timothy Sykes)"), which hits 2 of 21 clients and 13 recordings. A plan is written; nothing built yet.
+
+### Why this matters for the portfolio
+
+- A reader of someone else's web pages was held to a browser, not to its own tests, and every rule was proven by breaking it on purpose.
+- The result was reported as it was: the feature is live and correct, and it helps far fewer old recordings than hoped, with the reason measured.
+
+---
