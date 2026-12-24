@@ -8236,3 +8236,32 @@ The engineering lead asked for release 1.1.18 built and green the same day so it
 - Merging other people's finished work is where silent failures hide: a migration number spent by a test deploy and a transaction boundary that only mattered once two PRs met. Both were found by checking every environment and every failure path, not by the green test run.
 
 ---
+
+## 2026-12-24, Steve's LinkedIn posts now post to Substack by themselves, and a bug hunt caught a silent failure before the first automatic Note
+
+Steve's goal for 2027 is more Substack readers from the LinkedIn posts he already writes. In one day, Radar (the team's internal app) gained Substack as a third place for his posts, and 136 of his 2026 posts were edited and fact-checked into a 2027 calendar for X and Substack.
+
+### What shipped
+
+- Radar commits `77d3d4e6`, `76b5857b`, `4a72e4d1` on `notebookagency/content-ops`: a Substack tab, a Send button with a confirm, and an automatic switch of its own (on since 2026-12-24 15:17 UTC). One database migration (102). 3,443 tests pass.
+- The first real Note went out through Buffer at 16:24 UTC: https://substack.com/note/c-421253655.
+- Radar's three LinkedIn schedule buttons now say "LinkedIn is no longer connected in Buffer" instead of failing with a vague error (`73d23f31`).
+- A private review page of 136 posts for 2027 (Tuesday to Thursday, January 5 to November 17): 72 corrected after a four-agent fact-check (for example a revenue figure of 36% that was 34%, and a "90% conversion rate" that was "90% better"), 63 with their original LinkedIn pictures, 83 ending with a call to action that says what TothBot is and links to it.
+
+### Decisions worth recording
+
+- **Gave LinkedIn's Buffer slot to Substack, and kept the LinkedIn buttons.** Buffer's free plan allows two live channels. Hiding the buttons was the first plan; Peace chose to keep them with an error that says why, so nobody wonders whether a post went out.
+- **Kept the newsletter email weekly and made by hand.** Substack has no way to send a newsletter from code, and its own screen warns that posts put only on the website reach under 1% of subscribers. So Notes go automatically and one emailed newsletter a week stays a deliberate choice.
+- **Substack starts with new posts, never a backlog.** Only posts made after Substack went live get a Note, so switching it on could not flood his followers with old posts.
+
+### Frictions and course corrections
+
+- The feature was live, tested and switched on, and would still have posted nothing. The job that picks up new posts runs on a separate background service that is only updated by hand, and it was two days old. The bug hunt found it by asking which service runs each piece of code, not from any failing test. Fix: Radar now adds whatever copy a post is missing, so the order the services update in no longer matters; then the background service was updated.
+- The first call-to-action line ("I have a guide on this in tothbot.ai") told a reader nothing about what TothBot is. Peace sent it back twice; the final wording is built from Steve's own lines on tothbot.ai.
+- Peace pressed Send, looked in Substack's dashboard and thought it failed. Notes appear on the profile's Activity tab, not under Posts.
+
+### Why this matters for the portfolio
+
+- A feature is not done when it works on the screen you can see. Mapping every service that runs the code caught a failure that tests, the live page and a manual click would all have missed.
+
+---
